@@ -1,0 +1,253 @@
+<div
+  id="shopify-demo"
+  class="my-8 rounded border border-skin-line bg-skin-card bg-opacity-30 p-4 sm:p-5"
+>
+  <div
+    class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-skin-line pb-3"
+  >
+    <div>
+      <span class="font-mono text-xs uppercase tracking-wider text-skin-accent">
+        Interactive Sandbox
+      </span>
+      <h2 class="text-base font-semibold">
+        Headless Storefront + Storefront GraphQL Inspector
+      </h2>
+    </div>
+    <span class="font-mono text-xs opacity-75">
+      Cart: <strong id="sd-cart-count">0</strong> items · SGD <strong
+        id="sd-cart-total">0.00</strong
+      >
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <div class="mb-2 font-mono text-xs opacity-75">
+        1. Select Product &amp; Variant
+      </div>
+      <div id="sd-products" class="space-y-3"></div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <div>
+        <div class="mb-2 font-mono text-xs opacity-75">
+          2. Storefront API GraphQL Payload
+        </div>
+        <pre
+          class="!my-0 max-h-48 overflow-auto rounded border border-skin-line bg-skin-fill p-3 font-mono text-xs leading-relaxed"><code id="sd-graphql" /></pre>
+      </div>
+
+      <div>
+        <div
+          class="mb-2 flex items-center justify-between font-mono text-xs opacity-75"
+        >
+          <span>3. Live Cart State</span>
+          <button
+            type="button"
+            id="sd-clear-cart"
+            class="underline decoration-dashed hover:text-skin-accent"
+          >
+            Clear
+          </button>
+        </div>
+        <div
+          id="sd-cart-items"
+          class="min-h-[68px] rounded border border-skin-line bg-skin-fill p-3 text-xs"
+        >
+          <span class="opacity-60"
+            >Cart is empty. Add a variant to fire a cartLinesAdd mutation.</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline data-astro-rerun>
+  (() => {
+    const root = document.getElementById("shopify-demo");
+    if (!root || root.dataset.init === "1") return;
+    root.dataset.init = "1";
+
+    const products = [
+      {
+        id: "gid://shopify/Product/8101",
+        title: "Structured Linen Blazer",
+        price: 128,
+        variants: ["XS", "S", "M", "L"],
+        tag: "Outerwear",
+      },
+      {
+        id: "gid://shopify/Product/8102",
+        title: "Pleated Midi Skirt",
+        price: 78,
+        variants: ["XS", "S", "M"],
+        tag: "Bottoms",
+      },
+      {
+        id: "gid://shopify/Product/8103",
+        title: "Ribbed Knit Camisole",
+        price: 49,
+        variants: ["S", "M", "L"],
+        tag: "Tops",
+      },
+    ];
+
+    const selectedVariant = {
+      "gid://shopify/Product/8101": "S",
+      "gid://shopify/Product/8102": "S",
+      "gid://shopify/Product/8103": "M",
+    };
+
+    let cart = [];
+
+    const productsEl = document.getElementById("sd-products");
+    const gqlEl = document.getElementById("sd-graphql");
+    const cartItemsEl = document.getElementById("sd-cart-items");
+    const cartCountEl = document.getElementById("sd-cart-count");
+    const cartTotalEl = document.getElementById("sd-cart-total");
+    const clearBtn = document.getElementById("sd-clear-cart");
+
+    function showQuery(opName, query, variables) {
+      if (!gqlEl) return;
+      gqlEl.textContent = `# Operation: ${opName}\n${query}\n\n# Variables\n${JSON.stringify(variables, null, 2)}`;
+    }
+
+    function renderCart() {
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = cart.reduce((s, i) => s + i.qty * i.price, 0);
+      if (cartCountEl) cartCountEl.textContent = String(totalQty);
+      if (cartTotalEl) cartTotalEl.textContent = totalAmt.toFixed(2);
+      if (!cartItemsEl) return;
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML =
+          '<span class="opacity-60">Cart is empty. Add a variant to fire a cartLinesAdd mutation.</span>';
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart
+        .map(
+          (item, idx) => `
+          <div class="flex items-center justify-between border-b border-dashed border-skin-line py-1.5 last:border-0">
+            <div>
+              <div class="font-medium">${item.title} (${item.size})</div>
+              <div class="font-mono opacity-70">Qty ${item.qty} · SGD ${(item.qty * item.price).toFixed(2)}</div>
+            </div>
+            <button type="button" data-remove="${idx}" class="font-mono text-xs text-skin-accent underline">Remove</button>
+          </div>`
+        )
+        .join("");
+
+      cartItemsEl.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-remove"));
+          const removed = cart.splice(i, 1)[0];
+          showQuery(
+            "cartLinesRemove",
+            `mutation cartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {\n  cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {\n    cart { totalQuantity checkoutUrl }\n  }\n}`,
+            {
+              cartId: "gid://shopify/Cart/demo-session",
+              lineIds: [removed.key],
+            }
+          );
+          renderCart();
+        });
+      });
+    }
+
+    function renderProducts() {
+      if (!productsEl) return;
+      productsEl.innerHTML = products
+        .map(p => {
+          const cur = selectedVariant[p.id];
+          return `
+            <div class="rounded border border-skin-line bg-skin-fill p-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <div class="text-sm font-medium">${p.title}</div>
+                <div class="font-mono text-xs">SGD ${p.price}</div>
+              </div>
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex gap-1">
+                  ${p.variants
+                    .map(
+                      v =>
+                        `<button type="button" data-pid="${p.id}" data-size="${v}" class="rounded border px-2 py-0.5 font-mono text-xs ${
+                          cur === v
+                            ? "border-skin-accent bg-skin-accent text-skin-inverted"
+                            : "border-skin-line hover:border-skin-accent"
+                        }">${v}</button>`
+                    )
+                    .join("")}
+                </div>
+                <button type="button" data-add="${p.id}" class="rounded bg-skin-card px-2.5 py-1 font-mono text-xs font-medium hover:text-skin-accent">
+                  + Add to Cart
+                </button>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      productsEl.querySelectorAll("[data-size]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pid = btn.getAttribute("data-pid");
+          const size = btn.getAttribute("data-size");
+          selectedVariant[pid] = size;
+          showQuery(
+            "ProductVariantQuery",
+            `query ProductVariant($id: ID!, $size: String!) {\n  product(id: $id) {\n    variantBySelectedOptions(selectedOptions: [{name: "Size", value: $size}]) {\n      id availableForSale price { amount currencyCode }\n    }\n  }\n}`,
+            { id: pid, size }
+          );
+          renderProducts();
+        });
+      });
+
+      productsEl.querySelectorAll("[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pid = btn.getAttribute("data-add");
+          const prod = products.find(p => p.id === pid);
+          const size = selectedVariant[pid];
+          const key = `${pid}:${size}`;
+          const existing = cart.find(c => c.key === key);
+          if (existing) existing.qty += 1;
+          else
+            cart.push({
+              key,
+              title: prod.title,
+              size,
+              price: prod.price,
+              qty: 1,
+            });
+
+          showQuery(
+            "cartLinesAdd",
+            `mutation cartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {\n  cartLinesAdd(cartId: $cartId, lines: $lines) {\n    cart { id totalQuantity cost { subtotalAmount { amount } } }\n  }\n}`,
+            {
+              cartId: "gid://shopify/Cart/demo-session",
+              lines: [
+                {
+                  merchandiseId: `gid://shopify/ProductVariant/${size}`,
+                  quantity: 1,
+                },
+              ],
+            }
+          );
+          renderCart();
+        });
+      });
+    }
+
+    clearBtn?.addEventListener("click", () => {
+      cart = [];
+      renderCart();
+    });
+
+    renderProducts();
+    renderCart();
+    showQuery(
+      "CollectionProductsQuery",
+      `query CollectionProducts($handle: String!) {\n  collection(handle: $handle) {\n    products(first: 3) {\n      nodes { id title variants(first: 4) { nodes { id title price { amount } } } }\n    }\n  }\n}`,
+      { handle: "featured-arrivals" }
+    );
+  })();
+</script>

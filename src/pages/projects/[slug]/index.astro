@@ -4,6 +4,10 @@ import { Image } from "astro:assets";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
+import ShopifyDemo from "@components/demos/ShopifyDemo.astro";
+import NTUMartDemo from "@components/demos/NTUMartDemo.astro";
+import MetaRecSysDemo from "@components/demos/MetaRecSysDemo.astro";
+import KoiKioskDemo from "@components/demos/KoiKioskDemo.astro";
 import { SITE } from "@config";
 
 export interface Props {
@@ -34,6 +38,7 @@ const {
   repoUrl,
   liveUrl,
   writeupSlug,
+  demo,
 } = project.data;
 
 const { Content } = await project.render();
@@ -144,6 +149,11 @@ const { Content } = await project.render();
         )
       }
     </header>
+
+    {demo === "shopify" && <ShopifyDemo />}
+    {demo === "ntumart" && <NTUMartDemo />}
+    {demo === "fyp-meta" && <MetaRecSysDemo />}
+    {demo === "koi-kiosk" && <KoiKioskDemo />}
 
     {
       coverImage && (

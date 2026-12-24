@@ -14,7 +14,8 @@ stack:
   - Recommender Systems
   - MovieLens-32M
 repoUrl: "https://github.com/garrysjh/fyp-meta"
-order: 5
+demo: "fyp-meta"
+order: 3
 ---
 
 ## Overview

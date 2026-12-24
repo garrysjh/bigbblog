@@ -1,0 +1,261 @@
+<div
+  id="koi-kiosk-demo"
+  class="my-8 rounded border border-skin-line bg-skin-card bg-opacity-30 p-4 sm:p-5"
+>
+  <div
+    class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-skin-line pb-3"
+  >
+    <div>
+      <span class="font-mono text-xs uppercase tracking-wider text-skin-accent">
+        Interactive Prototype
+      </span>
+      <h2 class="text-base font-semibold">
+        Redesigned KOI Self-Ordering Kiosk (Single-Screen Customizer +
+        Persistent Cart)
+      </h2>
+    </div>
+    <span class="font-mono text-xs opacity-75">
+      Order: <strong id="kk-count">0</strong> · S$<strong id="kk-total"
+        >0.00</strong
+      >
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="space-y-3">
+      <div>
+        <div class="mb-1.5 font-mono text-xs opacity-75">
+          1. Pick a Drink (Flattened Menu)
+        </div>
+        <div id="kk-drinks" class="grid grid-cols-1 gap-1.5"></div>
+      </div>
+
+      <div class="rounded border border-skin-line bg-skin-fill p-3">
+        <div class="mb-2 font-mono text-xs opacity-75">
+          2. Customize on One Screen
+        </div>
+        <div class="space-y-2 text-xs">
+          <div>
+            <span class="font-mono opacity-75">Size:</span>
+            <span id="kk-sizes" class="ml-1 inline-flex gap-1"></span>
+          </div>
+          <div>
+            <span class="font-mono opacity-75">Sugar:</span>
+            <span id="kk-sugar" class="ml-1 inline-flex flex-wrap gap-1"></span>
+          </div>
+          <div>
+            <span class="font-mono opacity-75">Topping:</span>
+            <span id="kk-toppings" class="ml-1 inline-flex flex-wrap gap-1"
+            ></span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="kk-add"
+          class="mt-3 w-full rounded border border-skin-accent bg-skin-accent py-1.5 font-mono text-xs font-medium text-skin-inverted hover:opacity-90"
+        >
+          Add Drink to Order
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="flex flex-col justify-between rounded border border-skin-line bg-skin-fill p-3.5"
+    >
+      <div>
+        <div
+          class="mb-2 flex items-center justify-between font-mono text-xs opacity-75"
+        >
+          <span>3. Persistent Order Tray</span>
+          <button
+            type="button"
+            id="kk-toggle-checkout"
+            class="underline decoration-dashed hover:text-skin-accent"
+          >
+            Preview Checkout
+          </button>
+        </div>
+        <div id="kk-cart" class="text-xs"></div>
+      </div>
+      <div
+        class="mt-3 border-t border-dashed border-skin-line pt-2 font-mono text-[11px] opacity-70"
+      >
+        UX Fix: Navigating back from Checkout preserves every item in your tray.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline data-astro-rerun>
+  (() => {
+    const root = document.getElementById("koi-kiosk-demo");
+    if (!root || root.dataset.init === "1") return;
+    root.dataset.init = "1";
+
+    const drinks = [
+      { id: "golden", name: "Golden Bubble Milk Tea", basePrice: 4.5 },
+      { id: "oolong", name: "Oolong Macchiato", basePrice: 4.3 },
+      { id: "yuzu", name: "Honey Yuzu Green Tea", basePrice: 4.8 },
+    ];
+    const sizes = [
+      { label: "M", delta: 0 },
+      { label: "L (+$1.10)", delta: 1.1 },
+    ];
+    const sugars = ["0%", "25%", "50%", "75%", "100%"];
+    const toppings = [
+      { label: "No Topping", delta: 0 },
+      { label: "Golden Bubble (+$0.80)", delta: 0.8 },
+      { label: "Konjac Jelly (+$1.00)", delta: 1.0 },
+    ];
+
+    let state = {
+      drink: drinks[0],
+      size: sizes[0],
+      sugar: "50%",
+      topping: toppings[0],
+      inCheckout: false,
+      items: [],
+    };
+
+    const drinksEl = document.getElementById("kk-drinks");
+    const sizesEl = document.getElementById("kk-sizes");
+    const sugarEl = document.getElementById("kk-sugar");
+    const toppingsEl = document.getElementById("kk-toppings");
+    const cartEl = document.getElementById("kk-cart");
+    const countEl = document.getElementById("kk-count");
+    const totalEl = document.getElementById("kk-total");
+    const addBtn = document.getElementById("kk-add");
+    const checkoutBtn = document.getElementById("kk-toggle-checkout");
+
+    function chip(label, active, attr) {
+      return `<button type="button" ${attr} class="rounded border px-2 py-0.5 font-mono text-[11px] ${
+        active
+          ? "border-skin-accent bg-skin-accent text-skin-inverted"
+          : "border-skin-line hover:border-skin-accent"
+      }">${label}</button>`;
+    }
+
+    function render() {
+      if (drinksEl) {
+        drinksEl.innerHTML = drinks
+          .map(
+            d =>
+              `<button type="button" data-drink="${d.id}" class="flex items-center justify-between rounded border px-3 py-2 text-left text-xs ${
+                state.drink.id === d.id
+                  ? "border-skin-accent bg-skin-fill font-medium"
+                  : "border-skin-line bg-skin-fill opacity-80"
+              }"><span>${d.name}</span><span class="font-mono">S$${d.basePrice.toFixed(2)}</span></button>`
+          )
+          .join("");
+        drinksEl.querySelectorAll("[data-drink]").forEach(b =>
+          b.addEventListener("click", () => {
+            state.drink = drinks.find(
+              d => d.id === b.getAttribute("data-drink")
+            );
+            render();
+          })
+        );
+      }
+
+      if (sizesEl) {
+        sizesEl.innerHTML = sizes
+          .map((s, i) =>
+            chip(s.label, state.size.label === s.label, `data-size="${i}"`)
+          )
+          .join("");
+        sizesEl.querySelectorAll("[data-size]").forEach(b =>
+          b.addEventListener("click", () => {
+            state.size = sizes[Number(b.getAttribute("data-size"))];
+            render();
+          })
+        );
+      }
+
+      if (sugarEl) {
+        sugarEl.innerHTML = sugars
+          .map(s => chip(s, state.sugar === s, `data-sugar="${s}"`))
+          .join("");
+        sugarEl.querySelectorAll("[data-sugar]").forEach(b =>
+          b.addEventListener("click", () => {
+            state.sugar = b.getAttribute("data-sugar");
+            render();
+          })
+        );
+      }
+
+      if (toppingsEl) {
+        toppingsEl.innerHTML = toppings
+          .map((t, i) =>
+            chip(t.label, state.topping.label === t.label, `data-top="${i}"`)
+          )
+          .join("");
+        toppingsEl.querySelectorAll("[data-top]").forEach(b =>
+          b.addEventListener("click", () => {
+            state.topping = toppings[Number(b.getAttribute("data-top"))];
+            render();
+          })
+        );
+      }
+
+      const total = state.items.reduce((s, it) => s + it.price, 0);
+      if (countEl) countEl.textContent = String(state.items.length);
+      if (totalEl) totalEl.textContent = total.toFixed(2);
+      if (checkoutBtn) {
+        checkoutBtn.textContent = state.inCheckout
+          ? "← Back to Ordering"
+          : "Preview Checkout";
+      }
+
+      if (!cartEl) return;
+      if (state.items.length === 0) {
+        cartEl.innerHTML =
+          '<span class="opacity-60">No drinks yet. Customize and add a drink on the left.</span>';
+      } else if (state.inCheckout) {
+        cartEl.innerHTML = `
+          <div class="rounded border border-dashed border-skin-accent p-2.5">
+            <div class="font-mono text-xs font-semibold text-skin-accent">Checkout Summary (${state.items.length} drink(s))</div>
+            <div class="mt-1 font-mono text-xs">Total: S$${total.toFixed(2)}</div>
+            <p class="mt-1 text-[11px] opacity-80">Click "← Back to Ordering" above to verify cart state stays intact.</p>
+          </div>`;
+      } else {
+        cartEl.innerHTML = state.items
+          .map(
+            (it, idx) => `
+            <div class="flex items-start justify-between border-b border-dashed border-skin-line py-1.5 last:border-0">
+              <div>
+                <div class="font-medium">${it.name} (${it.size})</div>
+                <div class="font-mono text-[11px] opacity-70">${it.sugar} sugar · ${it.topping}</div>
+              </div>
+              <button type="button" data-rm="${idx}" class="font-mono text-[11px] text-skin-accent underline">✕</button>
+            </div>`
+          )
+          .join("");
+        cartEl.querySelectorAll("[data-rm]").forEach(b =>
+          b.addEventListener("click", () => {
+            state.items.splice(Number(b.getAttribute("data-rm")), 1);
+            render();
+          })
+        );
+      }
+    }
+
+    addBtn?.addEventListener("click", () => {
+      state.inCheckout = false;
+      state.items.push({
+        name: state.drink.name,
+        size: state.size.label.split(" ")[0],
+        sugar: state.sugar,
+        topping: state.topping.label.split(" (")[0],
+        price: state.drink.basePrice + state.size.delta + state.topping.delta,
+      });
+      render();
+    });
+
+    checkoutBtn?.addEventListener("click", () => {
+      state.inCheckout = !state.inCheckout;
+      render();
+    });
+
+    render();
+  })();
+</script>

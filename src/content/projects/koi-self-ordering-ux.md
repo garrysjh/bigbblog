@@ -15,7 +15,8 @@ stack:
 coverImage: "../../assets/images/projects/koi-kiosk-redesign.png"
 coverAlt: "Redesigned KOI self-ordering kiosk main menu prototype in Figma"
 writeupSlug: "reimagining-the-koi-ordering-experience"
-order: 6
+demo: "koi-kiosk"
+order: 4
 ---
 
 ## Overview

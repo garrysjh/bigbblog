@@ -1,12 +1,12 @@
 ---
-title: "String of Kisses — Headless Shopify Hydrogen Storefront"
-description: "Custom headless e-commerce storefront built in TypeScript with Shopify Hydrogen, Remix, and the Storefront GraphQL API for a Singapore fashion brand (~35k followers, featured in Vogue and The Straits Times)."
+title: "Headless Shopify E-Commerce Storefront Redesign"
+description: "Custom headless e-commerce storefront redesign built in TypeScript with Shopify Hydrogen, Remix, and the Storefront GraphQL API for a boutique fashion brand."
 role: "Freelance Full-Stack Web Developer"
-organization: "String of Kisses"
+organization: "Client Engagement"
 category: "client"
 status: "shipped"
 year: 2024
-impact: "Delivered custom headless commerce storefront with typed GraphQL codegen and edge SSR on Oxygen for a ~35k-follower brand."
+impact: "Replaced a rigid Shopify Liquid theme with a typed Hydrogen/Remix SSR storefront powered by Storefront GraphQL codegen and Oxygen edge hosting."
 stack:
   - TypeScript
   - Shopify Hydrogen
@@ -16,21 +16,22 @@ stack:
   - Oxygen
   - Vite
 coverImage: "../../assets/images/projects/string-of-kisses-hydrogen.png"
-coverAlt: "Shopify Hydrogen headless commerce storefront stack for String of Kisses"
+coverAlt: "Shopify Hydrogen headless commerce storefront architecture"
 repoUrl: "https://github.com/garrysjh/hydrogen-storefront"
 writeupSlug: "hydrogen-shopify"
-order: 3
+demo: "shopify"
+order: 1
 ---
 
 ## Overview
 
-String of Kisses—a Singapore fashion label with ~35k followers featured in Vogue and The Straits Times—needed more creative and interactive control over their storefront than standard Shopify Liquid templates allowed. I architected and built a custom headless storefront using Shopify Hydrogen and Remix in TypeScript.
+A boutique fashion e-commerce brand needed more creative and interactive control over their storefront than standard Shopify Liquid templates allowed. I architected and built a custom headless storefront redesign using Shopify Hydrogen and Remix in TypeScript.
 
 ## My Responsibilities
 
-- **End-to-End Client Delivery:** Translated brand and creative requirements directly with the client into a custom storefront architecture covering product discovery, cart state, and Shopify checkout handoff.
+- **End-to-End Client Delivery:** Translated brand and creative requirements directly with the client into a custom storefront architecture covering product discovery, variant selection, cart state, and Shopify checkout handoff.
 - **GraphQL API Integration:** Integrated Shopify's **Storefront GraphQL API** using `@shopify/hydrogen-codegen` for end-to-end TypeScript type safety across product, collection, and cart queries.
-- **Performance & Edge Deployment:** Configured server-side rendering (SSR), caching, and domain/DNS deployment on Shopify's **Oxygen** edge runtime.
+- **Performance & Edge Deployment:** Configured server-side rendering (SSR), caching headers, and domain/DNS deployment on Shopify's **Oxygen** edge runtime.
 
 ## Architecture & Key Decisions
 

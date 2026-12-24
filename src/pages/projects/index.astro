@@ -86,7 +86,9 @@ const projects = (
                   href={`/projects/${slug}/`}
                   class="text-skin-accent underline decoration-dashed underline-offset-4 hover:opacity-80"
                 >
-                  Architecture &amp; Details →
+                  {data.demo
+                    ? "Interactive Demo & Details →"
+                    : "Architecture & Details →"}
                 </a>
                 {data.liveUrl && (
                   <a
