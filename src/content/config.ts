@@ -23,4 +23,21 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+const projects = defineCollection({
+  type: "content",
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    status: z.enum(["active", "shipped", "archived"]).default("shipped"),
+    year: z.number(),
+    stack: z.array(z.string()).default([]),
+    repoUrl: z.string().url().optional(),
+    liveUrl: z.string().url().optional(),
+    writeupSlug: z.string().optional(),
+    featured: z.boolean().optional(),
+    order: z.number().default(100),
+    draft: z.boolean().optional(),
+  }),
+});
+
+export const collections = { blog, projects };

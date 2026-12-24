@@ -19,6 +19,10 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# Obsidian editor state
+.obsidian/
+Untitled.canvas
+
 # ignore .astro directory
 .astro
 

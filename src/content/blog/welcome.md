@@ -5,13 +5,13 @@ modDatetime: 2024-03-10T09:19:00Z
 title: Welcome to my webpage!
 slug: welcome
 featured: false
-draft: false
+draft: true
 tags:
   - welcome
 description: An introduction post for my blog
 ---
 
-Hi and welcome to my webpage. This page is written in Astro.js, hosted statically at the moment on Github pages and is based on satnaing's Astopaper template.
+Hi and welcome to my webpage. This page is written in Astro.js, hosted statically at the moment on Github pages and is based on satnaing's AstroPaper template.
 
 This page will be where I write things that I've learnt, am passionate about, or things that can relate to whatever is happening around the Internet.
 

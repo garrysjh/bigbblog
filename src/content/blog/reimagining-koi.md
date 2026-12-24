@@ -1,7 +1,6 @@
 ---
 author: Garry Shi
 pubDatetime: 2025-04-17T16:05:00Z
-modDatetime: 2025-04-17T09:19:00Z
 title: Reimagining the KOI Ordering Experience
 slug: reimagining-the-koi-ordering-experience
 featured: true
@@ -61,18 +60,18 @@ Therefore, the natural option at that point was to do a deep dive into how to im
 
 Therefore, digging deeper into comments about what problems were experienced by users who used the self-ordering kiosk, we managed to find comments shown below:
 
-<p style="text-align:center;"><em><b>
-“I need to look through multiple categories to find the drink I want”</em>
+<p style="text-align:center;"><em><strong>
+“I need to look through multiple categories to find the drink I want”</strong></em>
 </p>
-<p style="text-align:center;"><em>
-“i think i remembered one time i pressed “back” from the checkout page bc i wanted to order more and it cleared everything in my cart” </em>
+<p style="text-align:center;"><em><strong>
+“i think i remembered one time i pressed “back” from the checkout page bc i wanted to order more and it cleared everything in my cart”</strong></em>
 </p>
-<p style="text-align:center;"><em>
-“Sometimes i click on the wrong sugar / ice option, when i first started using the kiosk i couldn't find the "no topping" option” </em>
+<p style="text-align:center;"><em><strong>
+“Sometimes i click on the wrong sugar / ice option, when i first started using the kiosk i couldn't find the "no topping" option”</strong></em>
 </p>
-<p style="text-align:center;"><em>
-“The machine lags a lot at times.” </em>
-</p></b>
+<p style="text-align:center;"><em><strong>
+“The machine lags a lot at times.”</strong></em>
+</p>
 
 The comments mentioned specific problems with the user experience in the kiosk, especially with regards to the confusion involved in navigating the kiosk to find a specific drink, or to get to a certain page, and being unable to find certain components of the ordering experience.
 

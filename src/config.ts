@@ -1,19 +1,19 @@
 import type { Site, SocialObjects } from "./types";
 
 export const SITE: Site = {
-  website: "https://garryshi.com", // replace this with your deployed domain
+  website: "https://garryshi.com",
   author: "Garry Shi",
-  desc: "A blog.",
-  title: "Garry",
-  ogImage: "astropaper-og.jpg",
+  desc: "Notes and deep dives by Garry Shi on fintech mechanics, payment systems, miles optimization, and applied software engineering.",
+  title: "Garry Shi",
+  ogImage: "og.png",
   lightAndDarkMode: true,
-  postPerPage: 3,
+  postPerPage: 10,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
 };
 
 export const LOCALE = {
   lang: "en", // html lang code. Set this empty and default will be "en"
-  langTag: ["en-EN"], // BCP 47 Language Tags. Set this empty [] to use the environment default
+  langTag: ["en-SG"], // BCP 47 Language Tags. Set this empty [] to use the environment default
 } as const;
 
 export const LOGO_IMAGE = {
@@ -38,7 +38,7 @@ export const SOCIALS: SocialObjects = [
   },
   {
     name: "Mail",
-    href: "garrysjh@gmail.com",
+    href: "mailto:garrysjh@gmail.com",
     linkTitle: `Send an email to ${SITE.title}`,
     active: true,
   },

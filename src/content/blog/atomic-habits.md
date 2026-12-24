@@ -8,7 +8,7 @@ draft: false
 tags:
   - books
   - learning
-description: A Summary and Review of Atomic Habits
+description: Key takeaways from James Clear's Atomic Habits on compounding systems, identity-based habits, and the Four Laws of Behavior Change.
 ---
 
 ## Preface
@@ -22,6 +22,7 @@ The book is widely popular -- I generally see the name of this book floating aro
 ## Key Takeaways
 
 Here are my key takeaways from the book:
+
 - Atomic habits have compounding effects
 - Focus on what you want to become, not what you want to achieve (align your identity so you will act like who you want to be)
 - Improve your system (habits) not short term motivations

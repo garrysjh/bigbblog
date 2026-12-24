@@ -13,10 +13,10 @@ tags:
   - learning
   - libraries
 
-description: My brief experience using shadcn-ui
+description: First impressions of shadcn/ui — copying Radix + Tailwind components into source code vs. installing traditional UI libraries.
 ---
 
-# Introduction
+## Introduction
 
 ![shadcn](@assets/images/shadcn.webp)
 
@@ -26,13 +26,13 @@ You can find the shadcn documentation here at [shadcn-documentation](https://ui.
 
 Recently, I had the time to tinker around with shadcn. Shadcn-ui is not a component library unlike normal UI frameworks, which means that components that shadcn-ui use are chunks of code that are stored locally inside your project for you to be able to use to edit at your own will. Shadcn is built on styling on top of the Radix UI and Tailwind CSS, meaning that the only dependencies used are Radix and Tailwind, and the components built are for your own personal customization.
 
-```
+```tsx
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
+} from "@/components/ui/accordion";
 ```
 
 For example, shadcn-ui requires the user to import components that are installed/copy-pasted with `npx shadcn-ui@latest add accordion`, and the code is now part of your source code.

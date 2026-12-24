@@ -24,7 +24,7 @@ _Gleam's landing page, also found at [this link](https://gleam.run/)_
 
 Of course, I did my research first on Reddit and a bunch of other sides apart from watching the video, and I recognize that Gleam's a fresh, new and relatively immature language compared to older functional languages such as OCaml, Elixir or Scala, and therefore would have less support online when it comes to documentation and help but I figured that I was just going to try experimenting with a new technology. Either way, I might or might not eventually try attempting a project with Gleam and document the process!
 
-# Functional Programming
+## Functional Programming
 
 Naturally, before trying out Gleam, I did a read up on functional programming. I've read programming textbooks that mention that Functional Programming is based off of Lambda Calculus, and is has its roots in Mathematical functions.
 
@@ -32,7 +32,7 @@ Interestingly, one of the main proponents of functional programming is pure func
 
 ## Tutorials
 
-I went through a small portion of the [Gleam Language Tour](https://tour.glem.run/basics), and one of the most interesting parts I noticed were how the language handled types and printing.
+I went through a small portion of the [Gleam Language Tour](https://tour.gleam.run/basics), and one of the most interesting parts I noticed were how the language handled types and printing.
 
 For example, the tutorial mentioned 2 ways of "printing" to a console, with a function from their io library called `io.println` and `io.debug`, for which `io.println` only supports strings while `io.debug` supports multiple data types.
 

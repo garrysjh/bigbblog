@@ -10,10 +10,10 @@ tags:
   - learning
   - jupyter
 
-description: Collaboration patterns with Jupyter notebooks
+description: How teams collaborate on Jupyter notebooks across Git diffs, real-time extensions, and internal platforms like Meta Bento and Netflix.
 ---
 
-# Introduction
+## Introduction
 
 Jupyter notebooks are notebook applications that are built and maintained by the [Project Jupyter](https://docs.jupyter.org/en/latest/), open source. A notebook, specifically refers to the .ipynb file format, for which code inputs, outputs and metadata are stored into a singular file format, commonly used for Python, but have uses in Julia and R as well. There are multiple ways to interact with an edit Jupyter notebooks, which include a web based IDE which utilizes a Python kernel named Jupyterlab, to type and run code.
 
@@ -24,7 +24,7 @@ Most companies that make use of and regularly interact with data in large amount
 ![Bento's System Architecture](@assets/images/jupyter/bento.webp)
 _Bento's system architecture, found at [this link](https://engineering.fb.com/2023/08/29/security/scheduling-jupyter-notebooks-meta/)_
 
-# Collaboration Patterns
+## Collaboration Patterns
 
 Collaboration patterns in Jupyter notebooks are interesting due to the nature of Jupyter notebooks, but I'd argue that the nature of collaboration is dependent on the nature of the use of notebooks. As mentioned above, notebooks can be used for a number of purposes: from prototyping to production data transformation, etc. In my opinion, your choice of collaborative pattern should be dependent on the purpose of your notebook.
 
@@ -37,7 +37,7 @@ Git and its associated platforms (Gitlab/Github/etc.) are one of the most common
 ![Jupyterlab RTC](@assets/images/jupyter/rtc.webp)
 _Jupyterlab real-time collaboration at work, found at [this link](https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/)_
 
-Jupyterlab provides an extension named (jupyter_collaboration)[https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/], which allows for real-time collaboration. This requires a shared link to a Jupyter notebook, which I personally haven't tried, but could lead to potential security issues (imo).
+Jupyterlab provides an extension named [jupyter_collaboration](https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/), which allows for real-time collaboration. This requires a shared link to a Jupyter notebook, which I personally haven't tried, but could lead to potential security issues (imo).
 
 ## Real-time Collaboration with Jupyterhub
 

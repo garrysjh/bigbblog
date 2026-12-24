@@ -11,9 +11,17 @@ import { SITE } from "@config";
 
 export interface Props {
   post: CollectionEntry<"blog">;
+  posts?: CollectionEntry<"blog">[];
 }
 
-const { post } = Astro.props;
+const { post, posts = [] } = Astro.props;
+
+const currentPostIndex = posts.findIndex(p => p.slug === post.slug);
+const prevPost = currentPostIndex > 0 ? posts[currentPostIndex - 1] : undefined;
+const nextPost =
+  currentPostIndex >= 0 && currentPostIndex < posts.length - 1
+    ? posts[currentPostIndex + 1]
+    : undefined;
 
 const {
   title,
@@ -98,6 +106,57 @@ const layoutProps = {
 
       <ShareLinks />
     </div>
+
+    {
+      (prevPost || nextPost) && (
+        <>
+          <hr class="my-8 border-dashed border-skin-line" />
+          <nav
+            aria-label="Post navigation"
+            class="grid grid-cols-1 gap-6 sm:grid-cols-2"
+          >
+            {prevPost && (
+              <a
+                href={`/posts/${prevPost.slug}/`}
+                class="flex w-full gap-1 hover:opacity-75"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="inline-block flex-none"
+                >
+                  <path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z" />
+                </svg>
+                <div>
+                  <span class="font-mono text-xs opacity-75">Newer Post</span>
+                  <div class="text-sm text-skin-accent">
+                    {prevPost.data.title}
+                  </div>
+                </div>
+              </a>
+            )}
+            {nextPost && (
+              <a
+                href={`/posts/${nextPost.slug}/`}
+                class="flex w-full justify-end gap-1 text-right hover:opacity-75 sm:col-start-2"
+              >
+                <div>
+                  <span class="font-mono text-xs opacity-75">Older Post</span>
+                  <div class="text-sm text-skin-accent">
+                    {nextPost.data.title}
+                  </div>
+                </div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="inline-block flex-none rotate-180"
+                >
+                  <path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z" />
+                </svg>
+              </a>
+            )}
+          </nav>
+        </>
+      )
+    }
   </main>
   <Footer />
 </Layout>
@@ -111,55 +170,56 @@ const layoutProps = {
   }
 </style>
 
-<script is:inline>
-  /** Create a progress indicator
-   *  at the top */
+<script is:inline data-astro-rerun>
+  /** Create a progress indicator at the top */
   function createProgressBar() {
-    // Create the main container div
+    if (document.getElementById("myBar")) return;
     const progressContainer = document.createElement("div");
     progressContainer.className =
       "progress-container fixed top-0 z-10 h-1 w-full bg-skin-fill";
 
-    // Create the progress bar div
     const progressBar = document.createElement("div");
     progressBar.className = "progress-bar h-1 w-0 bg-skin-accent";
     progressBar.id = "myBar";
 
-    // Append the progress bar to the progress container
     progressContainer.appendChild(progressBar);
-
-    // Append the progress container to the document body or any other desired parent element
     document.body.appendChild(progressContainer);
   }
   createProgressBar();
 
-  /** Update the progress bar
-   *  when user scrolls */
+  /** Update the progress bar when user scrolls */
   function updateScrollProgress() {
     const winScroll =
       document.body.scrollTop || document.documentElement.scrollTop;
     const height =
       document.documentElement.scrollHeight -
       document.documentElement.clientHeight;
-    const scrolled = (winScroll / height) * 100;
-    if (document) {
-      const myBar = document.getElementById("myBar");
-      if (myBar) {
-        myBar.style.width = scrolled + "%";
-      }
+    const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+    const myBar = document.getElementById("myBar");
+    if (myBar) {
+      myBar.style.width = scrolled + "%";
     }
   }
-  document.addEventListener("scroll", updateScrollProgress);
+  if (window.__postScrollHandler) {
+    document.removeEventListener("scroll", window.__postScrollHandler);
+  }
+  window.__postScrollHandler = updateScrollProgress;
+  document.addEventListener("scroll", updateScrollProgress, { passive: true });
 
-  /** Attaches links to headings in the document,
-   *  allowing sharing of sections easily */
+  /** Attaches links to headings in the document */
   function addHeadingLinks() {
-    let headings = Array.from(document.querySelectorAll("h2, h3, h4, h5, h6"));
-    for (let heading of headings) {
+    const headings = Array.from(
+      document.querySelectorAll(
+        "#article h2, #article h3, #article h4, #article h5, #article h6"
+      )
+    );
+    for (const heading of headings) {
+      if (!heading.id || heading.querySelector(".heading-link")) continue;
       heading.classList.add("group");
-      let link = document.createElement("a");
+      const link = document.createElement("a");
       link.innerText = "#";
-      link.className = "heading-link hidden group-hover:inline-block ml-2";
+      link.className =
+        "heading-link hidden group-hover:inline-block ml-2 font-mono";
       link.href = "#" + heading.id;
       link.ariaHidden = "true";
       heading.appendChild(link);
@@ -167,54 +227,45 @@ const layoutProps = {
   }
   addHeadingLinks();
 
-  /** Attaches copy buttons to code blocks in the document,
-   * allowing users to copy code easily. */
+  /** Attaches copy buttons to code blocks in the document */
   function attachCopyButtons() {
-    let copyButtonLabel = "Copy";
-    let codeBlocks = Array.from(document.querySelectorAll("pre"));
+    const copyButtonLabel = "Copy";
+    const codeBlocks = Array.from(document.querySelectorAll("#article pre"));
 
-    for (let codeBlock of codeBlocks) {
-      let wrapper = document.createElement("div");
+    for (const codeBlock of codeBlocks) {
+      if (codeBlock.querySelector(".copy-code")) continue;
+      const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
 
-      let copyButton = document.createElement("button");
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
       copyButton.className =
-        "copy-code absolute right-3 -top-3 rounded bg-skin-card px-2 py-1 text-xs leading-4 text-skin-base font-medium";
-      copyButton.innerHTML = copyButtonLabel;
+        "copy-code absolute right-3 -top-3 rounded bg-skin-card px-2 py-1 font-mono text-xs leading-4 text-skin-base font-medium";
+      copyButton.innerText = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);
 
-      // wrap codebock with relative parent element
       codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
       wrapper.appendChild(codeBlock);
 
       copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
+        const code = codeBlock.querySelector("code");
+        const text = code?.innerText ?? "";
+        await navigator.clipboard.writeText(text);
+        copyButton.innerText = "Copied";
+        setTimeout(() => {
+          copyButton.innerText = copyButtonLabel;
+        }, 1200);
       });
-    }
-
-    async function copyCode(block, button) {
-      let code = block.querySelector("code");
-      let text = code?.innerText;
-
-      await navigator.clipboard.writeText(text ?? "");
-
-      // visual feedback that task is completed
-      button.innerText = "Copied";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
     }
   }
   attachCopyButtons();
 
-  /** Scrolls the document to the top when
-   * the "Back to Top" button is clicked. */
+  /** Scrolls the document to the top when Back to Top is clicked */
   function backToTop() {
     document.querySelector("#back-to-top")?.addEventListener("click", () => {
-      document.body.scrollTop = 0; // For Safari
-      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
     });
   }
   backToTop();
