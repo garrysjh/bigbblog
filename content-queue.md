@@ -5,6 +5,7 @@
 - **LinkedIn:** 2–3 posts per week (Tue & Thu at 8:30 AM SGT, optional Sat), derived from the flagship article at different angles plus opinion posts.
 - **Proof Rule:** Attach a demo/visual when claiming *"I built this"*; no demo required when claiming *"I think this"*.
 - **Publishing Rule:** Stage drafts for final OK before publishing; always place the blog URL in the first comment (not the post body).
+- **Device Availability:** Garry's machine is typically only on between **9:00 PM – 2:00 AM SGT** (weekday work schedule). Prep/audit automations should run in the late-evening window, and morning LinkedIn slots (8:30 AM SGT) should use LinkedIn's native post scheduler.
 - **Voice Rule:** Plain, concrete engineering notes. No AI tells ("It's not X, it's Y", "No X, no Y, no Z", em dashes in LinkedIn posts, broetry, or engagement bait).
 
 ---
@@ -89,6 +90,21 @@
 
 ## Upcoming Backlog (Add ideas here)
 - **Flagship Blog #2 (Week 3):** *(TBD — spec recorder: human clicks visually, machine gets a replayable spec)*
+
+---
+
+## Pending Audit & Recommended Changes
+
+*Reply with item IDs to apply (e.g., "apply S1, S2, S3 and A1") or add your own feedback notes.*
+
+| ID | Severity | Target | Issue | Recommended Change | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **S1** | `Medium` | `FlowchartCompilerDemo.tsx` | Left pane groups nodes by row but doesn't show `YES`/`NO` outgoing links visually. | Display compact outgoing branch pills (`YES → N4`, `NO → N5`) on each node card so topology is visible on the visual side. | `open` |
+| **S2** | `Medium` | `FlowchartCompilerDemo.tsx` | `rows` hardcodes `N1..N13`; adding a new node in the Mermaid editor won't render on the left pane. | Compute rows dynamically via BFS depth from the entry node (or add a dynamic row for newly added Mermaid nodes). | `open` |
+| **S3** | `Polish` | `FlowchartCompilerDemo.tsx` | Email simulation paths are static, so editing `"<= $50"` to `"<= $200"` doesn't flip the `$180` refund trace. | Parse the `$` threshold from `N8.label` dynamically so changing `$50` → `$200` flips the `$180` trace from Escalate (`N11`) to Auto-Refund (`N10`) live. | `open` |
+| **A1** | `Medium` | `agent-readable-layer-for-human-workflows.mdx` | Apps Script snippet assumes fixed `r+2`/`r+3` row spacing and exact hex colors (`#fef3c7`). | Add a short "Production hardening" note under the snippet covering variable-gap arrow walking (`while` loop) and legend-based color matching. | `open` |
+| **A2** | `Polish` | `agent-readable-layer-for-human-workflows.mdx` | Describes the color-coded Google Sheet (`Sample Flowchart`) without showing a visual screenshot of it. | Embed the exported Google Sheet flowchart screenshot right before the interactive demo to ground the before/after story. | `open` |
+| **L1** | `Medium` | `li-001` (LinkedIn Post 1) | Opening takes ~280 chars before hitting the CSV-collapse tension (past LinkedIn's ~210-char "See more" fold). | Tighten lines 1–2 so the hook ("L1 BPO flowchart in Google Sheets" vs. "AI agent choking on raw CSV") lands above the fold. | `open` |
 
 ---
 

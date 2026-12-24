@@ -52,25 +52,7 @@ const projects = defineCollection({
     }),
 });
 
-const caseStudies = defineCollection({
-  type: "content",
-  schema: z.object({
-    title: z.string(),
-    domain: z.string(),
-    year: z.number(),
-    problem: z.string(),
-    architecture: z.string(),
-    tradeoffs: z.string(),
-    impact: z.string(),
-    stack: z.array(z.string()).default([]),
-    relatedPostSlug: z.string().optional(),
-    order: z.number().default(100),
-    draft: z.boolean().optional(),
-  }),
-});
-
 export const collections = {
   blog,
   projects,
-  "case-studies": caseStudies,
 };
