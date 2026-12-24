@@ -25,19 +25,28 @@ const blog = defineCollection({
 
 const projects = defineCollection({
   type: "content",
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    status: z.enum(["active", "shipped", "archived"]).default("shipped"),
-    year: z.number(),
-    stack: z.array(z.string()).default([]),
-    repoUrl: z.string().url().optional(),
-    liveUrl: z.string().url().optional(),
-    writeupSlug: z.string().optional(),
-    featured: z.boolean().optional(),
-    order: z.number().default(100),
-    draft: z.boolean().optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      role: z.string().optional(),
+      organization: z.string().optional(),
+      category: z
+        .enum(["enterprise", "client", "open-source", "research"])
+        .default("open-source"),
+      status: z.enum(["active", "shipped", "archived"]).default("shipped"),
+      year: z.number(),
+      impact: z.string().optional(),
+      stack: z.array(z.string()).default([]),
+      coverImage: image().optional(),
+      coverAlt: z.string().optional(),
+      repoUrl: z.string().url().optional(),
+      liveUrl: z.string().url().optional(),
+      writeupSlug: z.string().optional(),
+      featured: z.boolean().optional(),
+      order: z.number().default(100),
+      draft: z.boolean().optional(),
+    }),
 });
 
 export const collections = { blog, projects };
