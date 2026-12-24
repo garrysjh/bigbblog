@@ -23,6 +23,12 @@ export const LOGO_IMAGE = {
   height: 46,
 };
 
+export const ANALYTICS = {
+  umamiWebsiteId: import.meta.env.PUBLIC_UMAMI_WEBSITE_ID ?? "",
+  umamiScriptUrl: "https://cloud.umami.is/script.js",
+  domains: "garryshi.com,www.garryshi.com",
+} as const;
+
 export const SOCIALS: SocialObjects = [
   {
     name: "Github",

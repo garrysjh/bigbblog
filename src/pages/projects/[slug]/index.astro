@@ -110,6 +110,9 @@ const { Content } = await project.render();
                 href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-umami-event="project_artifact_clicked"
+                data-umami-event-project={project.slug}
+                data-umami-event-target="live_prototype"
                 class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
               >
                 Live prototype
@@ -120,6 +123,9 @@ const { Content } = await project.render();
                 href={designUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-umami-event="project_artifact_clicked"
+                data-umami-event-project={project.slug}
+                data-umami-event-target="figma_file"
                 class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
               >
                 Figma design file
@@ -130,6 +136,9 @@ const { Content } = await project.render();
                 href={paperUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-umami-event="project_artifact_clicked"
+                data-umami-event-project={project.slug}
+                data-umami-event-target="paper"
                 class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
               >
                 Published paper (DR-NTU)
@@ -140,6 +149,9 @@ const { Content } = await project.render();
                 href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-umami-event="project_artifact_clicked"
+                data-umami-event-project={project.slug}
+                data-umami-event-target="github"
                 class="text-skin-accent underline decoration-dashed underline-offset-4 hover:opacity-80"
               >
                 GitHub Repository ↗

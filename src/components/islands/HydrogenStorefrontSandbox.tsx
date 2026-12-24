@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackEvent } from "@utils/trackEvent";
 
 type ViewMode = "ui" | "schema";
 
@@ -127,6 +128,7 @@ function GarmentPreview({ title, swatch }: { title: string; swatch: string }) {
 
 export default function HydrogenStorefrontSandbox() {
   const [viewMode, setViewMode] = useState<ViewMode>("ui");
+  const tracked = useRef(false);
   const [aside, setAside] = useState<"none" | "cart" | "search">("none");
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({
     "structured-linen-blazer": "S",
@@ -178,7 +180,15 @@ export default function HydrogenStorefrontSandbox() {
   );
 
   return (
-    <div className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-25 p-4">
+    <div
+      onClickCapture={() => {
+        if (!tracked.current) {
+          tracked.current = true;
+          trackEvent("sandbox_interacted", { sandbox: "hydrogen" });
+        }
+      }}
+      className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-25 p-4"
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-mono text-xs text-skin-accent">

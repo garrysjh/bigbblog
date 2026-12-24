@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackEvent } from "@utils/trackEvent";
 
 type ViewMode = "app" | "schema";
 type Tab = "home" | "browse" | "sell" | "community" | "product" | "chatbot";
@@ -130,6 +131,7 @@ const DB_TABLES = [
 
 export default function NTUMartFlutterSandbox() {
   const [viewMode, setViewMode] = useState<ViewMode>("app");
+  const tracked = useRef(false);
   const [tab, setTab] = useState<Tab>("home");
   const [listings, setListings] = useState<Listing[]>(INITIAL_LISTINGS);
   const [selectedCat, setSelectedCat] = useState("All");
@@ -216,7 +218,15 @@ export default function NTUMartFlutterSandbox() {
   );
 
   return (
-    <div className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-25 p-4">
+    <div
+      onClickCapture={() => {
+        if (!tracked.current) {
+          tracked.current = true;
+          trackEvent("sandbox_interacted", { sandbox: "ntumart" });
+        }
+      }}
+      className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-25 p-4"
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-mono text-xs text-skin-accent">

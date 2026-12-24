@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackEvent } from "@utils/trackEvent";
 
 type RailKey = "domestic_card" | "intl_card" | "paynow";
 
@@ -39,6 +40,7 @@ export default function SettlementFeeCalculator() {
   const [amount, setAmount] = useState<number>(150);
   const [rail, setRail] = useState<RailKey>("domestic_card");
   const [monthlyTxns, setMonthlyTxns] = useState<number>(500);
+  const tracked = useRef(false);
 
   const cfg = RAILS[rail];
   const safeAmount = Number.isFinite(amount) && amount > 0 ? amount : 0;
@@ -53,7 +55,15 @@ export default function SettlementFeeCalculator() {
   const monthlyFees = totalFee * safeTxns;
 
   return (
-    <div className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-30 p-4 sm:p-5">
+    <div
+      onClickCapture={() => {
+        if (!tracked.current) {
+          tracked.current = true;
+          trackEvent("sandbox_interacted", { sandbox: "fee_calc" });
+        }
+      }}
+      className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-30 p-4 sm:p-5"
+    >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-skin-line pb-3">
         <div>
           <div className="font-mono text-xs text-skin-accent">

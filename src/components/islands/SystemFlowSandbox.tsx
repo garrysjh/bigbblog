@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackEvent } from "@utils/trackEvent";
 
 interface FlowNode {
   id: string;
@@ -117,10 +118,19 @@ const NODES: FlowNode[] = [
 
 export default function SystemFlowSandbox() {
   const [selectedId, setSelectedId] = useState<string>(NODES[0].id);
+  const tracked = useRef(false);
   const active = NODES.find(n => n.id === selectedId) ?? NODES[0];
 
   return (
-    <div className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-30 p-4 sm:p-5">
+    <div
+      onClickCapture={() => {
+        if (!tracked.current) {
+          tracked.current = true;
+          trackEvent("sandbox_interacted", { sandbox: "payment_flow" });
+        }
+      }}
+      className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-30 p-4 sm:p-5"
+    >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-skin-line pb-3">
         <div>
           <div className="font-mono text-xs text-skin-accent">

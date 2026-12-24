@@ -85,6 +85,9 @@ const projects = (
                   href={data.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-umami-event="project_artifact_clicked"
+                  data-umami-event-project={slug}
+                  data-umami-event-target="live_prototype"
                   class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
                 >
                   Live prototype
@@ -95,6 +98,9 @@ const projects = (
                   href={data.designUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-umami-event="project_artifact_clicked"
+                  data-umami-event-project={slug}
+                  data-umami-event-target="figma_file"
                   class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
                 >
                   Figma file
@@ -105,6 +111,9 @@ const projects = (
                   href={data.paperUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-umami-event="project_artifact_clicked"
+                  data-umami-event-project={slug}
+                  data-umami-event-target="paper"
                   class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
                 >
                   Paper (DR-NTU)
@@ -115,6 +124,9 @@ const projects = (
                   href={data.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-umami-event="project_artifact_clicked"
+                  data-umami-event-project={slug}
+                  data-umami-event-target="github"
                   class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
                 >
                   GitHub

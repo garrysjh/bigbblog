@@ -1,5 +1,6 @@
 ---
 import { LOCALE, SITE } from "@config";
+import Analytics from "@components/Analytics.astro";
 import "@styles/base.css";
 import { ViewTransitions } from "astro:transitions";
 
@@ -105,6 +106,7 @@ const socialImageURL = new URL(
       )
     }
 
+    <Analytics />
     <ViewTransitions />
 
     <script is:inline src="/toggle-theme.js"></script>

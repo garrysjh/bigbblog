@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackEvent } from "@utils/trackEvent";
 
 const FIGMA_EMBED_URL =
   "https://embed.figma.com/proto/5VYRg1OdmzuIKvDK8x01Fy/no-more-koi?node-id=318-562&scaling=scale-down&content-scaling=fixed&page-id=245%3A62&starting-point-node-id=316%3A543&embed-host=share";
@@ -16,9 +17,18 @@ const STATIC_SCREENS = [
 export default function KoiFigmaSandbox() {
   const [viewMode, setViewMode] = useState<"live" | "screens">("live");
   const [screenIdx, setScreenIdx] = useState(0);
+  const tracked = useRef(false);
 
   return (
-    <div className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-25 p-4">
+    <div
+      onClickCapture={() => {
+        if (!tracked.current) {
+          tracked.current = true;
+          trackEvent("sandbox_interacted", { sandbox: "koi_figma" });
+        }
+      }}
+      className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-25 p-4"
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-mono text-xs text-skin-accent">

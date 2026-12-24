@@ -1,0 +1,17 @@
+---
+import { ANALYTICS } from "@config";
+
+const shouldTrack = import.meta.env.PROD && Boolean(ANALYTICS.umamiWebsiteId);
+---
+
+{
+  shouldTrack && (
+    <script
+      is:inline
+      defer
+      src={ANALYTICS.umamiScriptUrl}
+      data-website-id={ANALYTICS.umamiWebsiteId}
+      data-domains={ANALYTICS.domains}
+    />
+  )
+}
