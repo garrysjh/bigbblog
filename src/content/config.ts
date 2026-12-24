@@ -45,6 +45,7 @@ const projects = defineCollection({
       paperUrl: z.string().url().optional(),
       designUrl: z.string().url().optional(),
       writeupSlug: z.string().optional(),
+      sandbox: z.enum(["koi", "ntumart", "hydrogen"]).optional(),
       featured: z.boolean().optional(),
       order: z.number().default(100),
       draft: z.boolean().optional(),

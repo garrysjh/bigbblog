@@ -20,6 +20,7 @@ stack:
 coverImage: "../../assets/images/projects/ntumart-home-chatbot.png"
 coverAlt: "NTUMart Flutter home screen, category filtering, suggested products, and DialogFlow AI chatbot"
 repoUrl: "https://github.com/garrysjh/NTUMart"
+sandbox: "ntumart"
 order: 2
 ---
 

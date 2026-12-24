@@ -17,6 +17,7 @@ coverAlt: "Redesigned KOI self-ordering kiosk main menu prototype in Figma"
 liveUrl: "https://www.figma.com/proto/5VYRg1OdmzuIKvDK8x01Fy/no-more-koi?node-id=245-62"
 designUrl: "https://www.figma.com/design/5VYRg1OdmzuIKvDK8x01Fy/no-more-koi?node-id=0-1"
 writeupSlug: "reimagining-the-koi-ordering-experience"
+sandbox: "koi"
 order: 4
 ---
 

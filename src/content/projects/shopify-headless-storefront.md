@@ -19,6 +19,7 @@ coverImage: "../../assets/images/projects/shopify-hydrogen-architecture.svg"
 coverAlt: "Headless Shopify Hydrogen + Remix + Oxygen architecture diagram based on the storefront codebase"
 repoUrl: "https://github.com/garrysjh/hydrogen-storefront"
 writeupSlug: "hydrogen-shopify"
+sandbox: "hydrogen"
 order: 1
 ---
 

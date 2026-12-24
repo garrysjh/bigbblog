@@ -76,7 +76,9 @@ const projects = (
                 href={`/projects/${slug}/`}
                 class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
               >
-                Read case study
+                {data.sandbox
+                  ? "Interactive sandbox & details"
+                  : "Read case study"}
               </a>
               {data.liveUrl && (
                 <a
