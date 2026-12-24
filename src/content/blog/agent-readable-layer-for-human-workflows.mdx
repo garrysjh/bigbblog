@@ -4,7 +4,7 @@ pubDatetime: 2026-12-24T14:00:00Z
 title: "One Artifact, Two Interfaces: Giving AI Agents an API Over Human Flowcharts"
 slug: agent-readable-layer-for-human-workflows
 featured: true
-draft: false
+draft: true
 tags:
   - Applied AI
   - Architecture
@@ -35,7 +35,11 @@ The better pattern is **one artifact with two interfaces**: keep the visual view
 
 ## Interactive demo: Sheet blocks synced with an agent graph
 
-Below is a working version of the Customer Support refund and ticket-triage flowchart. Edit any block on the left (or edit the Mermaid syntax directly on the right) and both views stay in sync, along with the compiled JSON payload and graph validation checks. You can also simulate incoming customer emails at the top to watch how an agent traverses the compiled graph.
+Here is what the expanded L1 Customer Support flowchart looks like inside Google Sheets (`Sample Flowchart`), with color-coded blocks and spatial arrows:
+
+![Expanded L1 Customer Support flowchart inside Google Sheets](/assets/sample-flowchart-sheet.png)
+
+Below is the interactive version of that same graph. Edit any block on the left (for example, change `$50` to `$200` on `N8`) or edit/add nodes in the Mermaid syntax on the right. Both views stay in sync, and the simulated `$180` refund trace at the top dynamically re-routes based on your edit.
 
 <FlowchartCompilerDemo client:visible />
 
@@ -142,6 +146,8 @@ function doGet() {
 ```
 
 Deploy that script as a web app (restricted to your workspace or gated behind a shared secret header), and your Customer Support agent now fetches a clean, deterministic JSON graph instead of scraping a spreadsheet.
+
+> **Production hardening note:** The snippet above assumes fixed two-row spacing (`r + 2` / `r + 3`) and exact hex codes (`#fef3c7`) for clarity. In production sheets where ops staff insert blank rows or pick slightly different shades of yellow, replace the fixed offsets with a short `while` loop that walks consecutive arrow cells until hitting the next text block, and match cell roles against a dedicated 4-cell legend row instead of hardcoded hex strings.
 
 ## What an agent can do once the flowchart is structured
 

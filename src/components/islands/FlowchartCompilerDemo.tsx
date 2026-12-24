@@ -21,8 +21,8 @@ interface SimulationScenario {
   id: string;
   title: string;
   email: string;
-  path: string[];
-  outcome: string;
+  refundAmount?: number;
+  isRefund: boolean;
 }
 
 const INITIAL_NODES: GraphNode[] = [
@@ -136,27 +136,23 @@ const SCENARIOS: SimulationScenario[] = [
     title: "Refund $35 (Day 10)",
     email:
       '"Hi, I bought order #4821 ten days ago for $35 and it arrived damaged. Can I get a refund?"',
-    path: ["N1", "N2", "N3", "N4", "N6", "N8", "N10"],
-    outcome:
-      "Agent calls billing.issue_refund(order_id='#4821', amount=35) and replies with confirmation.",
+    isRefund: true,
+    refundAmount: 35,
   },
   {
     id: "high-value-refund",
     title: "Refund $180 (Day 5)",
     email:
       '"Please refund order #5109 ($180). Purchased last Friday, wrong size."',
-    path: ["N1", "N2", "N3", "N4", "N6", "N8", "N11"],
-    outcome:
-      "Exceeds $50 autonomous cap. Agent drafts ticket via zendesk.escalate_l2 and sends 24h review notice.",
+    isRefund: true,
+    refundAmount: 180,
   },
   {
     id: "order-status",
     title: "Shipping Status",
     email:
       '"Hey, where is my package for order #9921? Tracking has not updated."',
-    path: ["N1", "N2", "N3", "N5", "N7", "N12"],
-    outcome:
-      "Non-refund intent classified as Order Status. Agent fetches live tracking and closes ticket.",
+    isRefund: false,
   },
 ];
 
@@ -192,6 +188,7 @@ function parseMermaidUpdates(
   }
 
   const parsedEdges: GraphEdge[] = [];
+  const seenNodeIds = new Set<string>();
   const lines = text
     .split(/\r?\n/)
     .map(l => l.trim())
@@ -210,11 +207,14 @@ function parseMermaidUpdates(
         to: eMatch[3],
         condition: eMatch[2]?.trim(),
       });
+      seenNodeIds.add(eMatch[1]);
+      seenNodeIds.add(eMatch[3]);
       continue;
     }
     const nMatch = line.match(nodeRegex);
     if (nMatch) {
       const id = nMatch[1];
+      seenNodeIds.add(id);
       const existing = nodeMap.get(id);
       const label = nMatch[2] ?? nMatch[3] ?? nMatch[4] ?? id;
       const kind: NodeKind = nMatch[2]
@@ -226,7 +226,7 @@ function parseMermaidUpdates(
             : "action";
       nodeMap.set(id, {
         id,
-        cell: existing?.cell ?? "AUTO",
+        cell: existing?.cell ?? "NEW",
         label,
         kind,
         tool: existing?.tool,
@@ -242,11 +242,77 @@ function parseMermaidUpdates(
     };
   }
 
+  // Ensure any node referenced only in an edge still exists
+  for (const id of seenNodeIds) {
+    if (!nodeMap.has(id)) {
+      nodeMap.set(id, { id, cell: "NEW", label: id, kind: "action" });
+    }
+  }
+
   return {
-    nodes: Array.from(nodeMap.values()),
+    nodes: Array.from(nodeMap.values()).filter(n => seenNodeIds.has(n.id)),
     edges: parsedEdges,
     error: null,
   };
+}
+
+function buildTopologicalRows(
+  nodes: GraphNode[],
+  edges: GraphEdge[]
+): { label: string; nodeIds: string[] }[] {
+  if (nodes.length === 0) return [];
+  const depth = new Map<string, number>();
+  const entryId = nodes[0].id;
+  depth.set(entryId, 0);
+  const queue = [entryId];
+
+  while (queue.length > 0) {
+    const curr = queue.shift()!;
+    const d = depth.get(curr) ?? 0;
+    for (const edge of edges.filter(e => e.from === curr)) {
+      if (!depth.has(edge.to)) {
+        depth.set(edge.to, d + 1);
+        queue.push(edge.to);
+      }
+    }
+  }
+
+  const byDepth = new Map<number, string[]>();
+  const orphans: string[] = [];
+
+  for (const n of nodes) {
+    const d = depth.get(n.id);
+    if (d === undefined) {
+      orphans.push(n.id);
+    } else {
+      const bucket = byDepth.get(d) ?? [];
+      bucket.push(n.id);
+      byDepth.set(d, bucket);
+    }
+  }
+
+  const stageNames = [
+    "Step 1 · Trigger",
+    "Step 2 · Intake",
+    "Step 3 · Primary Split",
+    "Step 4 · Lookup & Classify",
+    "Step 5 · Policy Check",
+    "Step 6 · Threshold & Routing",
+    "Step 7 · Execution",
+  ];
+
+  const rows = Array.from(byDepth.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([d, ids]) => ({
+      label: stageNames[d] ?? `Step ${d + 1}`,
+      nodeIds: ids,
+    }));
+
+  if (orphans.length > 0) {
+    rows.push({ label: "Unconnected / Added Nodes", nodeIds: orphans });
+  }
+
+  return rows;
 }
 
 const KIND_BADGE: Record<NodeKind, string> = {
@@ -268,12 +334,48 @@ export default function FlowchartCompilerDemo() {
   );
   const [parseError, setParseError] = useState<string | null>(null);
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(
-    "auto-refund"
+    "high-value-refund"
   );
   const tracked = useRef(false);
 
   const selectedNode = nodes.find(n => n.id === selectedId) ?? nodes[0];
   const activeScenario = SCENARIOS.find(s => s.id === activeScenarioId) ?? null;
+
+  // Live-evaluate refund threshold from N8.label (Audit S3)
+  const liveRefundCap = useMemo(() => {
+    const n8 = nodes.find(n => n.id === "N8");
+    const match = n8?.label.match(/\$(\d+(?:\.\d+)?)/);
+    return match ? Number(match[1]) : 50;
+  }, [nodes]);
+
+  const activeTrace = useMemo(() => {
+    if (!activeScenario) return null;
+    if (!activeScenario.isRefund) {
+      return {
+        path: ["N1", "N2", "N3", "N5", "N7", "N12"],
+        outcome:
+          "Non-refund intent classified as Order Status. Agent fetches live tracking and closes ticket.",
+      };
+    }
+    const amount = activeScenario.refundAmount ?? 0;
+    const withinCap = amount <= liveRefundCap;
+    if (withinCap) {
+      return {
+        path: ["N1", "N2", "N3", "N4", "N6", "N8", "N10"],
+        outcome: `Within live $${liveRefundCap} cap ($${amount} <= $${liveRefundCap}). Agent calls billing.issue_refund() and replies with confirmation.`,
+      };
+    }
+    return {
+      path: ["N1", "N2", "N3", "N4", "N6", "N8", "N11"],
+      outcome: `Exceeds live $${liveRefundCap} autonomous cap ($${amount} > $${liveRefundCap}). Agent drafts L2 ticket via zendesk.escalate_l2 and sends 24h review notice.`,
+    };
+  }, [activeScenario, liveRefundCap]);
+
+  // Dynamic BFS rows so newly added Mermaid nodes render automatically (Audit S2)
+  const dynamicRows = useMemo(
+    () => buildTopologicalRows(nodes, edges),
+    [nodes, edges]
+  );
 
   const compiledJson = useMemo(() => {
     return JSON.stringify(
@@ -382,16 +484,8 @@ export default function FlowchartCompilerDemo() {
     setMermaidText(serializeMermaid(INITIAL_NODES, INITIAL_EDGES));
     setParseError(null);
     setSelectedId("N8");
-    setActiveScenarioId("auto-refund");
+    setActiveScenarioId("high-value-refund");
   }
-
-  const rows: { label: string; ids: string[] }[] = [
-    { label: "Entry", ids: ["N1", "N2", "N3"] },
-    { label: "Triage", ids: ["N4", "N5"] },
-    { label: "Policy", ids: ["N6", "N7"] },
-    { label: "Decision & Action", ids: ["N8", "N9", "N12", "N13"] },
-    { label: "Refund Execution", ids: ["N10", "N11"] },
-  ];
 
   return (
     <div
@@ -425,7 +519,7 @@ export default function FlowchartCompilerDemo() {
       <div className="mb-4 border border-skin-line bg-skin-fill p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs font-semibold text-skin-base">
-            Simulate incoming customer email:
+            Simulate incoming customer email (live cap: ${liveRefundCap}):
           </span>
           <div className="flex flex-wrap gap-1.5">
             {SCENARIOS.map(sc => {
@@ -447,13 +541,13 @@ export default function FlowchartCompilerDemo() {
             })}
           </div>
         </div>
-        {activeScenario && (
+        {activeScenario && activeTrace && (
           <div className="space-y-1 border-t border-skin-line pt-2 text-xs">
             <div className="italic opacity-85">{activeScenario.email}</div>
             <div className="font-mono text-skin-accent">
-              Trace: {activeScenario.path.join(" → ")}
+              Trace: {activeTrace.path.join(" → ")}
             </div>
-            <div className="opacity-90">{activeScenario.outcome}</div>
+            <div className="opacity-90">{activeTrace.outcome}</div>
           </div>
         )}
       </div>
@@ -472,17 +566,18 @@ export default function FlowchartCompilerDemo() {
           </div>
 
           <div className="space-y-3">
-            {rows.map(row => (
+            {dynamicRows.map(row => (
               <div key={row.label}>
                 <div className="mb-1 font-mono text-[10px] uppercase tracking-wider opacity-60">
                   {row.label}
                 </div>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  {row.ids.map(id => {
+                  {row.nodeIds.map(id => {
                     const node = nodes.find(n => n.id === id);
                     if (!node) return null;
                     const isSelected = node.id === selectedNode.id;
-                    const inTrace = activeScenario?.path.includes(node.id);
+                    const inTrace = activeTrace?.path.includes(node.id);
+                    const outgoing = edges.filter(e => e.from === node.id);
                     return (
                       <button
                         key={node.id}
@@ -507,6 +602,20 @@ export default function FlowchartCompilerDemo() {
                         <div className="mt-0.5 text-xs font-medium leading-snug text-skin-base">
                           {node.label}
                         </div>
+                        {outgoing.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap gap-1">
+                            {outgoing.map(edge => (
+                              <span
+                                key={`${edge.from}-${edge.to}-${edge.condition ?? "next"}`}
+                                className="border border-skin-line bg-skin-fill px-1 py-0.5 font-mono text-[10px] opacity-80"
+                              >
+                                {edge.condition
+                                  ? `${edge.condition} → ${edge.to}`
+                                  : `→ ${edge.to}`}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </button>
                     );
                   })}
@@ -518,7 +627,8 @@ export default function FlowchartCompilerDemo() {
           {/* Inline Node Editor */}
           <div className="mt-4 border-t border-skin-line pt-3">
             <div className="mb-1.5 font-mono text-xs font-semibold text-skin-base">
-              Editing {selectedNode.id} (Cell {selectedNode.cell})
+              Editing {selectedNode.id} (Cell {selectedNode.cell}) — try
+              changing &quot;$50&quot; to &quot;$200&quot;
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
@@ -584,8 +694,8 @@ export default function FlowchartCompilerDemo() {
                 </div>
               ) : (
                 <div className="mt-2 font-mono text-[11px] opacity-70">
-                  Edit any label in quotes (e.g. change &quot;$50&quot; to
-                  &quot;$100&quot;) to update the visual blocks live.
+                  Edit any label (e.g. &quot;$50&quot; → &quot;$200&quot;) or
+                  add a new node + edge to see the left view update live.
                 </div>
               )}
             </div>

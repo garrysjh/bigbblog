@@ -1,0 +1,39 @@
+name: Scheduled Blog & LinkedIn Cadence
+
+on:
+  schedule:
+    # 8:30 AM SGT (UTC+8) = 00:30 UTC every Tuesday (2) and Thursday (4)
+    - cron: "30 0 * * 2,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-and-dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Publish due private drafts and dispatch next LinkedIn post
+        env:
+          LINKEDIN_WEBHOOK_URL: ${{ secrets.LINKEDIN_WEBHOOK_URL }}
+        run: node scripts/publish-scheduled.mjs
+
+      - name: Commit and push published changes (triggers deploy.yml)
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/content/blog content-queue.md
+            git commit -m "chore(content): publish scheduled blog/LinkedIn cadence"
+            git push
+          else
+            echo "No content changes to commit."
+          fi

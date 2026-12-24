@@ -23,6 +23,10 @@ pnpm-debug.log*
 .obsidian/
 Untitled.canvas
 
+# Local content planning & audit queues
+content-queue.md
+CONTENT_AUDIT.md
+
 # ignore .astro directory
 .astro
 

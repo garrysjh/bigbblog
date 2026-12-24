@@ -4,6 +4,7 @@ pubDatetime: 2024-04-23T17:24:00Z
 title: A Summary and Review of Atomic Habits
 slug: atomic-habits
 featured: false
+personal: true
 draft: false
 tags:
   - books

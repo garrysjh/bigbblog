@@ -34,6 +34,30 @@ Free-form prose is hard for downstream enterprise UIs and audit logs to consume.
 
 If the model returns a malformed enum, missing citation, or out-of-range confidence score, fail closed: log the raw payload for inspection and return a deterministic fallback ("automated summary unavailable—view raw breach record") instead of rendering broken data in front of an analyst.
 
+```java
+public record BreachAnalysisDto(
+    @NotBlank String breachId,
+    @Pattern(regexp = "LOW|MEDIUM|HIGH") String severity,
+    @NotBlank String summary,
+    @NotEmpty List<String> citedFields
+) {}
+
+public BreachAnalysisDto analyzeWithFallback(BreachRecord record) {
+    try {
+        BreachAnalysisDto dto = llmClient.analyze(record); // strict timeout (e.g. 4s)
+        Set<ConstraintViolation<BreachAnalysisDto>> errors = validator.validate(dto);
+        if (!errors.isEmpty()) {
+            auditLog.warn("Schema validation failed for breach {}", record.id());
+            return BreachAnalysisDto.fallback(record.id());
+        }
+        return dto;
+    } catch (TimeoutException | RestClientException ex) {
+        auditLog.error("LLM service unavailable for breach {}", record.id(), ex);
+        return BreachAnalysisDto.fallback(record.id());
+    }
+}
+```
+
 ## 3. Treat Evals as Regression Tests on Real Historical Cases
 
 Enterprise teams rightly distrust black-box changes. Before rolling out a prompt edit or model upgrade to ~100 daily analysts, run a fixed evaluation set of 30–50 anonymized historical cases covering both routine records and ugly edge cases:

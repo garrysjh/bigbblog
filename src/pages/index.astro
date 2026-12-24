@@ -11,7 +11,7 @@ import getSortedPosts from "@utils/getSortedPosts";
 import { getReadingTime } from "@utils/getReadingTime";
 import { SOCIALS } from "@config";
 
-const posts = await getCollection("blog");
+const posts = await getCollection("blog", ({ data }) => !data.personal);
 
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);

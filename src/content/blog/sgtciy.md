@@ -5,6 +5,7 @@ modDatetime: 2024-04-22T09:19:00Z
 title: Review of "So Good They Can't Ignore You" by Cal Newport
 slug: so-good-they-cant-ignore-you
 featured: false
+personal: true
 draft: false
 tags:
   - books

@@ -26,8 +26,23 @@ const items = paginatedPosts.map(({ slug, data, body }) => ({
 
 <Layout title={`Posts | ${SITE.title}`}>
   <Header activeNav="posts" />
-  <Main pageTitle="Posts" pageDesc="All the articles I've posted.">
+  <Main
+    pageTitle="Posts"
+    pageDesc="Technical essays, architecture notes, and build write-ups."
+  >
     <PostsFilter client:load items={items} />
+    <div
+      class="mt-10 border-t border-skin-line pt-4 font-mono text-xs opacity-80"
+    >
+      Looking for book reviews and non-technical reflections? See{" "}
+      <a
+        href="/notes/"
+        class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
+      >
+        Personal Notes &amp; Reading
+      </a>
+      .
+    </div>
   </Main>
 
   <Pagination

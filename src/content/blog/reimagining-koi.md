@@ -3,7 +3,7 @@ author: Garry Shi
 pubDatetime: 2025-04-17T16:05:00Z
 title: Reimagining the KOI Ordering Experience
 slug: reimagining-the-koi-ordering-experience
-featured: true
+featured: false
 draft: false
 tags:
   - ui

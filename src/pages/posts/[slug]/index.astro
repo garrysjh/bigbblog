@@ -28,7 +28,7 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const { post } = Astro.props;
 
-const posts = await getCollection("blog");
+const posts = await getCollection("blog", ({ data }) => !data.personal);
 
 const sortedPosts = getSortedPosts(posts);
 
