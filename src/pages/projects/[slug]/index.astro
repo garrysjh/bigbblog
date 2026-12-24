@@ -156,12 +156,12 @@ const { Content } = await project.render();
 
     {
       coverImage && (
-        <figure class="mb-8 overflow-hidden rounded border border-skin-line">
+        <figure class="mb-8 overflow-hidden border border-skin-line bg-skin-card bg-opacity-20">
           <Image
             src={coverImage}
             alt={coverAlt ?? title}
             width={960}
-            class="w-full object-cover"
+            class="mx-auto max-h-[560px] w-auto object-contain"
           />
           {coverAlt && (
             <figcaption class="bg-skin-card bg-opacity-40 px-4 py-2 text-center font-mono text-xs opacity-75">

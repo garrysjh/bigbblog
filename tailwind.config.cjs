@@ -54,8 +54,14 @@ module.exports = {
         transparent: "transparent",
       },
       fontFamily: {
-        serif: ["Source Serif 4", "Georgia", "Cambria", "Times New Roman", "serif"],
-        mono: ["IBM Plex Mono", "monospace"],
+        serif: [
+          '"Source Serif 4"',
+          "Georgia",
+          "Cambria",
+          '"Times New Roman"',
+          "serif",
+        ],
+        mono: ['"IBM Plex Mono"', "monospace"],
       },
 
       typography: {
