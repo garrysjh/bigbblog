@@ -20,7 +20,6 @@ stack:
 coverImage: "../../assets/images/projects/ntumart-app.png"
 coverAlt: "NTUMart Flutter mobile marketplace application screenshot"
 repoUrl: "https://github.com/garrysjh/NTUMart"
-demo: "ntumart"
 order: 2
 ---
 

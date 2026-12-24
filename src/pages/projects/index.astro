@@ -19,7 +19,7 @@ const projects = (
   <Header activeNav="projects" />
   <Main
     pageTitle="Projects"
-    pageDesc="Selected engineering builds and case studies — each with an interactive sandbox, architecture decisions, and my responsibilities."
+    pageDesc="Selected engineering builds and case studies — covering architecture decisions, trade-offs, and my responsibilities."
   >
     <ul class="divide-y divide-skin-line border-t border-skin-line">
       {
@@ -76,9 +76,7 @@ const projects = (
                 href={`/projects/${slug}/`}
                 class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
               >
-                {data.demo
-                  ? "Open interactive demo & write-up"
-                  : "Read architecture details"}
+                Read case study
               </a>
               {data.liveUrl && (
                 <a
@@ -87,7 +85,17 @@ const projects = (
                   rel="noopener noreferrer"
                   class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
                 >
-                  Live site
+                  Live prototype
+                </a>
+              )}
+              {data.designUrl && (
+                <a
+                  href={data.designUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
+                >
+                  Figma file
                 </a>
               )}
               {data.paperUrl && (

@@ -4,10 +4,6 @@ import { Image } from "astro:assets";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import ShopifyDemo from "@components/demos/ShopifyDemo.astro";
-import NTUMartDemo from "@components/demos/NTUMartDemo.astro";
-import MetaRecSysDemo from "@components/demos/MetaRecSysDemo.astro";
-import KoiKioskDemo from "@components/demos/KoiKioskDemo.astro";
 import { SITE } from "@config";
 
 export interface Props {
@@ -36,8 +32,8 @@ const {
   repoUrl,
   liveUrl,
   paperUrl,
+  designUrl,
   writeupSlug,
-  demo,
 } = project.data;
 
 const { Content } = await project.render();
@@ -103,7 +99,7 @@ const { Content } = await project.render();
       }
 
       {
-        (liveUrl || paperUrl || repoUrl || writeupSlug) && (
+        (liveUrl || paperUrl || designUrl || repoUrl || writeupSlug) && (
           <div class="mt-5 flex flex-wrap gap-4 font-mono text-sm">
             {liveUrl && (
               <a
@@ -112,7 +108,17 @@ const { Content } = await project.render();
                 rel="noopener noreferrer"
                 class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
               >
-                Live site
+                Live prototype
+              </a>
+            )}
+            {designUrl && (
+              <a
+                href={designUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
+              >
+                Figma design file
               </a>
             )}
             {paperUrl && (
@@ -147,11 +153,6 @@ const { Content } = await project.render();
         )
       }
     </header>
-
-    {demo === "shopify" && <ShopifyDemo />}
-    {demo === "ntumart" && <NTUMartDemo />}
-    {demo === "fyp-meta" && <MetaRecSysDemo />}
-    {demo === "koi-kiosk" && <KoiKioskDemo />}
 
     {
       coverImage && (

@@ -19,7 +19,6 @@ coverImage: "../../assets/images/projects/string-of-kisses-hydrogen.png"
 coverAlt: "Shopify Hydrogen headless commerce storefront architecture"
 repoUrl: "https://github.com/garrysjh/hydrogen-storefront"
 writeupSlug: "hydrogen-shopify"
-demo: "shopify"
 order: 1
 ---
 

@@ -15,7 +15,6 @@ stack:
   - MovieLens-32M
 repoUrl: "https://github.com/garrysjh/fyp-meta"
 paperUrl: "https://dr.ntu.edu.sg/entities/publication/bf2d1790-7e69-4361-943f-e85c6d6cb893"
-demo: "fyp-meta"
 order: 3
 ---
 

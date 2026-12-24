@@ -43,4 +43,4 @@ Going headless isn't free, and a few parts took more time than expected:
 
 If a store mainly needs to launch quickly and let non-technical staff tweak every section in Shopify's visual editor, a well-chosen Liquid theme is still the right call. Headless Hydrogen only pays off when custom frontend experience is a core part of the brand.
 
-You can try a simplified interactive version of the Storefront GraphQL + cart flow on the [project page](/projects/shopify-headless-storefront/).
+Architecture notes and source code are linked on the [project page](/projects/shopify-headless-storefront/).
