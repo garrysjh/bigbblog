@@ -74,12 +74,14 @@ export default function KoiFigmaSandbox() {
 
       {viewMode === "live" ? (
         <div className="overflow-hidden border border-skin-line bg-[#1e1e1e]">
+          {/* Security best practice (JS-URL-002): prevent referrer leakage to third-party embed origin */}
           <iframe
             title="KOI Self-Ordering Kiosk Interactive Figma Prototype"
             src={FIGMA_EMBED_URL}
             className="h-[640px] w-full border-0"
             allowFullScreen
             loading="lazy"
+            referrerPolicy="no-referrer"
           />
         </div>
       ) : (

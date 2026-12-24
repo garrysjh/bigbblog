@@ -6,18 +6,21 @@ on:
     - cron: "30 0 * * 2,4"
   workflow_dispatch:
 
-permissions:
-  contents: write
+# Security best practice: deny permissions by default at workflow level and grant minimally per job
+permissions: {}
 
 jobs:
   publish-and-dispatch:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
+      # Security best practice: pin third-party Actions to immutable commit SHAs
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
 
@@ -28,10 +31,10 @@ jobs:
 
       - name: Commit and push published changes (triggers deploy.yml)
         run: |
-          if [[ -n "$(git status --porcelain)" ]]; then
+          if [[ -n "$(git status --porcelain src/content/blog)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add src/content/blog content-queue.md
+            git add src/content/blog
             git commit -m "chore(content): publish scheduled blog/LinkedIn cadence"
             git push
           else
