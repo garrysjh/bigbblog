@@ -20,7 +20,7 @@ import TableCompilerDemo from "@components/islands/TableCompilerDemo";
 
 Most organizations already have their real operating logic documented, just not in a format software can read. Support playbooks, pricing grids, onboarding checklists, and approval matrices usually live in Google Sheets, slide decks, Notion pages, or Figma boards built for human eyes.
 
-When teams try to wire an AI agent into those assets, the default move is to export the file as CSV or plain text, paste it into a system prompt, and hope the model follows along. In practice, that breaks fast.
+I ran into this while designing an agent that needed to read a flowchart. When teams try to wire an AI agent into visual docs like that, the default move is to export the file as CSV or plain text, paste it into a system prompt, and hope the model follows along. In practice, that breaks fast.
 
 People rarely design spreadsheets like normalized database tables. They arrange them around what looks clean visually: side-by-side left and right columns separated by a blank spacer column (for example, "Standard Tier" in columns A–C and "Enterprise Tier" in columns E–G) that don't read sequentially row-by-row. You also see stacked sub-tables with merged section banners, footnotes tucked off to the right, and block-and-arrow flowcharts laid out on a 2D grid with unicode arrows (`↓`, `←`, `→`) and color-coded cells.
 
@@ -253,6 +253,12 @@ function doGet() {
 Deploy that script as a web app (restricted to your workspace or gated behind a secret header), and any AI agent can fetch a clean, deterministic graph instead of parsing raw cells.
 
 > **Production hardening note:** The snippet above assumes fixed two-row spacing (`r + 2` / `r + 3`) and exact hex codes (`#fef3c7`) for clarity. In production sheets where editors insert blank rows or pick slightly different shades of yellow, replace the fixed offsets with a short `while` loop that walks consecutive arrow cells until hitting the next text block, and match cell roles against a dedicated 4-cell legend row instead of hardcoded hex strings. For side-by-side column tables, split the grid into bounding boxes using blank separator columns or `getMergedRanges()` before reading each region into a keyed object.
+
+### Where MCP fits in
+
+A common question is whether an MCP server already solves this. MCP is the protocol for exposing tools and data to an agent, not a layout parser. Generic Google Sheets or Notion MCP servers usually wrap the raw vendor API, so calling `read_range("A1:G14")` still hands the model the same messy 2D array with blank cells, spacer columns, and floating arrows.
+
+Where MCP fits well is as the delivery layer _in front_ of your compiler. Instead of exposing a raw cell-reading tool, you expose a coarse-grained internal MCP tool like `get_refund_flowchart()` or `get_outlet_roster()` (the same pattern I wrote about in [my notes on internal MCP servers](/posts/designing-internal-mcp-servers/)). Inside that tool, or via the Apps Script endpoint it calls, your compiler turns the visual sheet into a validated graph or keyed JSON object before the model ever sees it.
 
 ## What an agent can do once the structure is explicit
 
