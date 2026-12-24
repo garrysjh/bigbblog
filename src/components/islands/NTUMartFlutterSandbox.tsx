@@ -173,7 +173,14 @@ export default function NTUMartFlutterSandbox() {
       </div>
 
       {/* Phone shell using real CustomTheme colors from theme.dart */}
-      <div className="mx-auto max-w-sm overflow-hidden rounded-2xl border-2 border-[#3c4a3e] bg-white text-[#1a1a1a] shadow-md">
+      <div
+        className="mx-auto max-w-sm overflow-hidden rounded-2xl border-2 border-[#3c4a3e] bg-white text-[#1a1a1a] shadow-md"
+        style={{
+          fontFamily:
+            'Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          lineHeight: 1.4,
+        }}
+      >
         {/* Top AppBar */}
         <div
           className="flex items-center justify-between px-4 py-3 text-white"
@@ -181,13 +188,11 @@ export default function NTUMartFlutterSandbox() {
             background: "linear-gradient(90deg, #5C795B 0%, #5D7395 100%)",
           }}
         >
-          <span className="font-sans text-sm font-bold tracking-wide">
-            NTUMart
-          </span>
+          <span className="text-sm font-bold tracking-wide">NTUMart</span>
           <button
             type="button"
             onClick={() => setTab(tab === "chatbot" ? "home" : "chatbot")}
-            className="rounded-full bg-white/20 px-2.5 py-1 font-mono text-[11px] font-semibold text-white hover:bg-white/30"
+            className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/30"
           >
             {tab === "chatbot" ? "Close Bot" : "AI Chatbot"}
           </button>
@@ -226,7 +231,7 @@ export default function NTUMartFlutterSandbox() {
                     onClick={() => openProduct(item)}
                     className="rounded-lg border border-[#e3e7e3] bg-[#fafbfa] p-2.5 text-left hover:border-[#5C795B]"
                   >
-                    <div className="mb-1 flex items-center justify-between text-[10px] font-mono text-[#5D7395]">
+                    <div className="mb-1 flex items-center justify-between text-[10px] font-medium text-[#5D7395]">
                       <span>{item.hall}</span>
                       {item.hasAR && (
                         <span className="rounded bg-[#5D7395] px-1 text-white">
@@ -237,7 +242,7 @@ export default function NTUMartFlutterSandbox() {
                     <div className="text-xs font-semibold leading-snug">
                       {item.title}
                     </div>
-                    <div className="mt-1 font-mono text-xs font-bold text-[#5C795B]">
+                    <div className="mt-1 text-xs font-bold text-[#5C795B]">
                       ${item.price.toFixed(1)}
                     </div>
                   </button>
@@ -264,7 +269,7 @@ export default function NTUMartFlutterSandbox() {
                     className="rounded-lg border border-[#e3e7e3] p-2.5 text-left hover:border-[#5C795B]"
                   >
                     <div className="text-xs font-semibold">{item.title}</div>
-                    <div className="mt-1 font-mono text-xs text-[#5C795B]">
+                    <div className="mt-1 text-xs font-semibold text-[#5C795B]">
                       ${item.price.toFixed(1)}
                     </div>
                   </button>
@@ -280,7 +285,7 @@ export default function NTUMartFlutterSandbox() {
                 {[1, 2, 3, 4].map(n => (
                   <div
                     key={n}
-                    className="flex h-12 items-center justify-center rounded border border-dashed border-[#9aa89a] bg-[#f4f6f4] font-mono text-xs text-[#5C795B]"
+                    className="flex h-12 items-center justify-center rounded border border-dashed border-[#9aa89a] bg-[#f4f6f4] text-[11px] font-medium text-[#5C795B]"
                   >
                     + Photo {n}
                   </div>
@@ -310,7 +315,7 @@ export default function NTUMartFlutterSandbox() {
                   value={newPrice}
                   onChange={e => setNewPrice(e.target.value)}
                   placeholder="Price (SGD)"
-                  className="rounded border border-[#cfd6cf] px-2.5 py-1.5 font-mono"
+                  className="rounded border border-[#cfd6cf] px-2.5 py-1.5"
                 />
               </div>
               <button
@@ -370,12 +375,12 @@ export default function NTUMartFlutterSandbox() {
             <div className="space-y-3 text-xs">
               <div className="flex items-baseline justify-between">
                 <div className="text-sm font-bold">{activeProduct.title}</div>
-                <div className="font-mono text-sm font-bold text-[#5C795B]">
+                <div className="text-sm font-bold text-[#5C795B]">
                   ${activeProduct.price.toFixed(2)}
                 </div>
               </div>
               <p className="text-[#444]">{activeProduct.description}</p>
-              <div className="rounded border border-[#e3e7e3] bg-[#f8faf8] p-2.5 font-mono text-[11px]">
+              <div className="rounded border border-[#e3e7e3] bg-[#f8faf8] p-2.5 text-[11px] leading-relaxed">
                 <div>Seller: {activeProduct.seller}</div>
                 <div>Pickup: NTU {activeProduct.hall} (Google Maps Pin)</div>
                 <div>Payment: Cash, PayNow, PayLah!</div>
@@ -453,7 +458,7 @@ export default function NTUMartFlutterSandbox() {
         </div>
 
         {/* Bottom Flutter Navigation Bar */}
-        <div className="grid grid-cols-4 items-center border-t border-[#e3e7e3] bg-white py-2 text-center font-mono text-[11px]">
+        <div className="grid grid-cols-4 items-center border-t border-[#e3e7e3] bg-white py-2 text-center text-[11px] font-medium">
           <button
             type="button"
             onClick={() => setTab("home")}

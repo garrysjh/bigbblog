@@ -134,7 +134,13 @@ export default function KoiFigmaSandbox() {
       {/* Kiosk Frame faithfully matching Figma #FAE5C8 + #E65100 palette */}
       <div
         className="mx-auto max-w-md overflow-hidden rounded-lg border-2 border-[#d49b54] shadow-md"
-        style={{ backgroundColor: "#FAE5C8", color: "#2b1d0e" }}
+        style={{
+          backgroundColor: "#FAE5C8",
+          color: "#2b1d0e",
+          fontFamily:
+            'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          lineHeight: 1.4,
+        }}
       >
         {/* Top KOI gradient bar */}
         <div
@@ -151,7 +157,7 @@ export default function KoiFigmaSandbox() {
             Home
           </button>
           <span className="tracking-wide text-[#2b1d0e]">KOI Thé</span>
-          <span className="font-mono text-xs text-[#2b1d0e]">
+          <span className="text-xs font-semibold text-[#2b1d0e]">
             Cart ({cart.length})
           </span>
         </div>
@@ -188,7 +194,7 @@ export default function KoiFigmaSandbox() {
                   className="rounded-lg border border-[#e3b882] bg-[#fff5e6] p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#e65100]"
                 >
                   <div className="text-xs font-bold leading-snug">{d.name}</div>
-                  <div className="mt-1 font-mono text-xs font-semibold text-[#c94a00]">
+                  <div className="mt-1 text-xs font-bold text-[#c94a00]">
                     $ {d.price.toFixed(2)}
                   </div>
                   <div className="mt-1 text-[10px] opacity-70">
@@ -241,7 +247,7 @@ export default function KoiFigmaSandbox() {
             <div className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-[#e08b36] bg-[#f8a956]/40 p-2.5">
               <div>
                 <div className="text-sm font-bold">{drink.name}</div>
-                <div className="font-mono text-base font-bold text-[#b84200]">
+                <div className="text-lg font-extrabold text-[#b84200]">
                   $ {itemPrice.toFixed(2)}
                 </div>
               </div>
@@ -275,7 +281,7 @@ export default function KoiFigmaSandbox() {
                   >
                     <div>{st.label}</div>
                     {st.delta > 0 && (
-                      <div className="mt-0.5 font-mono text-[10px]">
+                      <div className="mt-0.5 text-[10px]">
                         +${st.delta.toFixed(2)}
                       </div>
                     )}
@@ -313,7 +319,7 @@ export default function KoiFigmaSandbox() {
                     key={lvl}
                     type="button"
                     onClick={() => setSugar(lvl)}
-                    className="rounded-lg border py-2.5 font-mono text-xs font-bold shadow-sm"
+                    className="rounded-lg border py-2.5 text-xs font-bold shadow-sm"
                     style={{
                       background:
                         sugar === lvl
@@ -350,7 +356,7 @@ export default function KoiFigmaSandbox() {
                         {t.label === "No Toppings" ? "✕ No Toppings" : t.label}
                       </div>
                       {t.delta > 0 && (
-                        <div className="font-mono text-[10px] opacity-80">
+                        <div className="text-[10px] opacity-80">
                           +${t.delta.toFixed(1)}
                         </div>
                       )}
@@ -359,15 +365,13 @@ export default function KoiFigmaSandbox() {
                 </div>
                 {topping.label !== "No Toppings" && (
                   <div className="flex items-center justify-between gap-1 rounded bg-[#e88a2e]/25 p-1.5">
-                    <span className="px-1 font-mono text-[10px] font-bold">
-                      Portion:
-                    </span>
+                    <span className="px-1 text-[10px] font-bold">Portion:</span>
                     {TOPPING_LEVELS.map(lvl => (
                       <button
                         key={lvl}
                         type="button"
                         onClick={() => setToppingLevel(lvl)}
-                        className="rounded px-2 py-0.5 font-mono text-[10px] font-bold"
+                        className="rounded px-2 py-0.5 text-[10px] font-bold"
                         style={{
                           backgroundColor:
                             toppingLevel === lvl ? "#E65100" : "#fff5e6",
@@ -448,7 +452,7 @@ export default function KoiFigmaSandbox() {
                         {it.toppingLevel ? ` (${it.toppingLevel})` : ""}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 font-mono font-bold">
+                    <div className="flex items-center gap-2 font-bold">
                       <span>${it.price.toFixed(2)}</span>
                       <button
                         type="button"
@@ -472,7 +476,7 @@ export default function KoiFigmaSandbox() {
               >
                 ← Back (Preserves Cart)
               </button>
-              <span className="font-mono text-sm font-bold">
+              <span className="text-sm font-bold">
                 Total: ${cartTotal.toFixed(2)}
               </span>
             </div>
@@ -490,7 +494,7 @@ export default function KoiFigmaSandbox() {
             CART · {cart.length} {cart.length === 1 ? "drink" : "drinks"}
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-bold">
+            <span className="text-xs font-bold">
               TOTAL: ${cartTotal.toFixed(2)}
             </span>
             <button

@@ -113,17 +113,22 @@ export default function HydrogenStorefrontSandbox() {
       </div>
 
       {/* Storefront Chrome matching app/styles/app.css (#000 / #fff) */}
-      <div className="relative overflow-hidden border border-[#222] bg-white text-black">
+      <div
+        className="relative overflow-hidden border border-[#222] bg-white text-black"
+        style={{
+          fontFamily:
+            'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif',
+          lineHeight: 1.45,
+        }}
+      >
         {/* .header */}
         <div className="flex h-12 items-center justify-between border-b border-black px-4 text-xs">
           <div className="flex items-center gap-4">
-            <span className="font-mono font-bold tracking-widest uppercase">
-              ATELIER
-            </span>
+            <span className="font-bold tracking-widest uppercase">ATELIER</span>
             <span className="hidden opacity-65 sm:inline">Collections</span>
             <span className="hidden opacity-65 sm:inline">New Arrivals</span>
           </div>
-          <div className="flex items-center gap-4 font-mono">
+          <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setAside(aside === "search" ? "none" : "search")}
@@ -151,9 +156,9 @@ export default function HydrogenStorefrontSandbox() {
               <div>
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="text-sm font-semibold">{p.title}</div>
-                  <div className="font-mono text-xs">S${p.price}</div>
+                  <div className="text-xs font-medium">S${p.price}</div>
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] opacity-60">
+                <div className="mt-0.5 text-[11px] opacity-60">
                   /products/{p.handle}
                 </div>
               </div>
@@ -167,7 +172,7 @@ export default function HydrogenStorefrontSandbox() {
                       onClick={() =>
                         setSelectedSizes(prev => ({ ...prev, [p.handle]: v }))
                       }
-                      className={`border px-2 py-0.5 font-mono text-[11px] ${
+                      className={`border px-2 py-0.5 text-[11px] font-medium ${
                         selectedSizes[p.handle] === v
                           ? "border-black bg-black text-white"
                           : "border-[#ccc] hover:border-black"
@@ -180,7 +185,7 @@ export default function HydrogenStorefrontSandbox() {
                 <button
                   type="button"
                   onClick={() => addLine(p)}
-                  className="border border-black bg-black px-2.5 py-1 font-mono text-[11px] text-white hover:bg-white hover:text-black"
+                  className="border border-black bg-black px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white hover:text-black"
                 >
                   Add to Cart
                 </button>
@@ -204,13 +209,13 @@ export default function HydrogenStorefrontSandbox() {
           <div className="absolute inset-0 z-10 flex justify-end bg-black/25">
             <div className="flex h-full w-full max-w-xs flex-col border-l border-black bg-white shadow-xl">
               <div className="flex h-12 items-center justify-between border-b border-black px-4">
-                <span className="font-mono text-xs font-bold uppercase">
+                <span className="text-xs font-bold uppercase tracking-wide">
                   {aside === "cart" ? "Cart" : "Predictive Search"}
                 </span>
                 <button
                   type="button"
                   onClick={() => setAside("none")}
-                  className="font-mono text-sm font-bold"
+                  className="text-sm font-bold"
                   aria-label="Close drawer"
                 >
                   ✕
