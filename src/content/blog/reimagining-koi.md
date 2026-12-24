@@ -10,7 +10,7 @@ tags:
   - ux
   - design
 
-description: Reimagining the KOI Ordering Experience, a case study on how to improve the KOI Self-Ordering Experience with UI/UX.
+description: UX research and redesign teardown of the KOI self-ordering kiosk—backed by an 85-customer survey, interviews, Figma prototypes, and SUS testing.
 ---
 
 ## Introduction
@@ -34,9 +34,7 @@ The survey was conducted to gather broad quantitative data, along with comments 
 
 ![Survey Screen on Google Forms](@assets/images/reimagining-koi/survey_image.png)
 
-In general, what we found out about the KOI self ordering experience was that in general, most people didn’t know of the multiple different methods that the KOI drink could be ordered.
-
-For example, KOI currently allows for mainly 3 ordering methods – their self-ordering kiosk at their KOI outlets, which is their and recommended method of ordering, KOI mobile app order and pickup, as well as ordering directly from the KOI counter, for which they use at outlets were self-ordering kiosks don’t exist (more rural KOI outlets).
+Most respondents didn't realize KOI actually supports three ordering methods: the in-store self-ordering kiosk (their default at most outlets), mobile app order-and-pickup, and direct counter ordering at smaller outlets without kiosks.
 
 ![9 in 10 ordered using the kiosk](@assets/images/reimagining-koi/9in10kiosk.png)
 

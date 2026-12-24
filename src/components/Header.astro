@@ -14,7 +14,10 @@ const { activeNav } = Astro.props;
   <a id="skip-to-content" href="#main-content">Skip to content</a>
   <div class="nav-container">
     <div class="top-nav-wrap">
-      <a href="/" class="logo whitespace-nowrap">
+      <a
+        href="/"
+        class="logo inline-flex items-center gap-2.5 whitespace-nowrap"
+      >
         {
           LOGO_IMAGE.enable ? (
             <img
@@ -24,7 +27,48 @@ const { activeNav } = Astro.props;
               height={LOGO_IMAGE.height}
             />
           ) : (
-            SITE.title
+            <>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                class="h-7 w-7 shrink-0 !fill-none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="2"
+                  y="2"
+                  width="60"
+                  height="60"
+                  rx="12"
+                  class="fill-skin-accent"
+                />
+                <rect
+                  x="6"
+                  y="6"
+                  width="52"
+                  height="52"
+                  rx="9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-opacity="0.25"
+                  stroke-width="1.5"
+                  class="text-skin-inverted"
+                />
+                <text
+                  x="31"
+                  y="42"
+                  text-anchor="middle"
+                  font-family="Georgia, 'Times New Roman', serif"
+                  font-size="29"
+                  font-weight="700"
+                  letter-spacing="-1.2"
+                  class="fill-skin-inverted"
+                >
+                  GS
+                </text>
+              </svg>
+              <span>{SITE.title}</span>
+            </>
           )
         }
       </a>

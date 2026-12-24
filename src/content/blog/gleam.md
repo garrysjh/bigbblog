@@ -4,6 +4,7 @@ pubDatetime: 2024-03-12T14:05:00Z
 title: Spending time Reading on Functional Programming and Trying out Gleam
 slug: functional-gleam
 featured: false
+personal: true
 draft: false
 tags:
   - software
