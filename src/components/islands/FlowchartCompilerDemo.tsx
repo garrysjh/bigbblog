@@ -431,7 +431,8 @@ export default function FlowchartCompilerDemo() {
           <div className="overflow-x-auto">
             <svg
               viewBox="0 0 465 420"
-              className="mx-auto h-auto w-full max-w-[465px] select-none"
+              style={{ fill: "none" }}
+              className="mx-auto block h-auto w-full max-w-[465px] select-none"
               role="img"
               aria-label="Interactive customer support refund flowchart"
             >
@@ -447,7 +448,7 @@ export default function FlowchartCompilerDemo() {
                 >
                   <path
                     d="M 0 1 L 10 5 L 0 9 z"
-                    className="fill-skin-base opacity-40"
+                    fill="rgba(var(--color-text-base), 0.45)"
                   />
                 </marker>
                 <marker
@@ -459,7 +460,10 @@ export default function FlowchartCompilerDemo() {
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" className="fill-skin-accent" />
+                  <path
+                    d="M 0 1 L 10 5 L 0 9 z"
+                    fill="rgb(var(--color-accent))"
+                  />
                 </marker>
               </defs>
 
@@ -488,12 +492,12 @@ export default function FlowchartCompilerDemo() {
                     <path
                       d={d}
                       fill="none"
-                      strokeWidth={isActive ? 2.2 : 1.25}
-                      className={
+                      stroke={
                         isActive
-                          ? "stroke-skin-accent"
-                          : "stroke-skin-base opacity-35"
+                          ? "rgb(var(--color-accent))"
+                          : "rgba(var(--color-text-base), 0.35)"
                       }
+                      strokeWidth={isActive ? 2.2 : 1.3}
                       markerEnd={
                         isActive ? "url(#arrow-active)" : "url(#arrow-muted)"
                       }
@@ -506,22 +510,26 @@ export default function FlowchartCompilerDemo() {
                           width={32}
                           height={15}
                           rx={2}
-                          className={
+                          fill={
                             isActive
-                              ? "fill-skin-accent"
-                              : "fill-skin-fill stroke-skin-line"
+                              ? "rgb(var(--color-accent))"
+                              : "rgb(var(--color-card))"
                           }
-                          strokeWidth={isActive ? 0 : 0.8}
+                          stroke={
+                            isActive ? "none" : "rgb(var(--color-border))"
+                          }
+                          strokeWidth={isActive ? 0 : 1}
                         />
                         <text
                           x={labelX}
                           y={labelY + 3}
                           textAnchor="middle"
-                          className={`font-mono text-[9px] font-bold ${
+                          fill={
                             isActive
-                              ? "fill-skin-inverted"
-                              : "fill-skin-base opacity-80"
-                          }`}
+                              ? "rgb(var(--color-fill))"
+                              : "rgb(var(--color-text-base))"
+                          }
+                          className="font-mono text-[9px] font-bold"
                         >
                           {edge.condition}
                         </text>
@@ -542,6 +550,16 @@ export default function FlowchartCompilerDemo() {
                       ? 2
                       : 5;
 
+                const boxFill = isSelected
+                  ? "rgba(var(--color-accent), 0.16)"
+                  : inTrace
+                    ? "rgb(var(--color-card))"
+                    : "rgb(var(--color-fill))";
+                const boxStroke =
+                  isSelected || inTrace
+                    ? "rgb(var(--color-accent))"
+                    : "rgb(var(--color-border))";
+
                 return (
                   <g
                     key={node.id}
@@ -554,25 +572,21 @@ export default function FlowchartCompilerDemo() {
                       width={NODE_W}
                       height={NODE_H}
                       rx={rx}
-                      strokeWidth={isSelected ? 2.4 : inTrace ? 1.8 : 1}
+                      fill={boxFill}
+                      stroke={boxStroke}
+                      strokeWidth={isSelected ? 2.4 : inTrace ? 1.8 : 1.1}
                       strokeDasharray={
                         node.kind === "decision" && !isSelected
                           ? "4 2"
                           : undefined
-                      }
-                      className={
-                        isSelected
-                          ? "fill-skin-accent fill-opacity-15 stroke-skin-accent"
-                          : inTrace
-                            ? "fill-skin-card stroke-skin-accent"
-                            : "fill-skin-fill stroke-skin-line hover:stroke-skin-accent"
                       }
                     />
                     <text
                       x={node.x}
                       y={node.y - 6}
                       textAnchor="middle"
-                      className="fill-skin-accent font-mono text-[9px] font-semibold"
+                      fill="rgb(var(--color-accent))"
+                      className="font-mono text-[9px] font-semibold"
                     >
                       {node.id} · {node.cell}
                     </text>
@@ -580,7 +594,8 @@ export default function FlowchartCompilerDemo() {
                       x={node.x}
                       y={node.y + 9}
                       textAnchor="middle"
-                      className="fill-skin-base font-sans text-[11px] font-medium"
+                      fill="rgb(var(--color-text-base))"
+                      className="font-sans text-[11px] font-medium"
                     >
                       {node.label.length > 20
                         ? `${node.label.slice(0, 19)}…`
