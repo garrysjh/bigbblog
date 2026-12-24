@@ -13,18 +13,20 @@ tags:
   - learning
   - libraries
 
-description: First impressions of shadcn/ui — copying Radix + Tailwind components into source code vs. installing traditional UI libraries.
+description: First impressions of shadcn/ui — copying Radix + Tailwind components into source code vs. installing a traditional UI library.
 ---
 
 ## Introduction
 
 ![shadcn](@assets/images/shadcn.webp)
 
-You can find the shadcn documentation here at [shadcn-documentation](https://ui.shadcn.com/docs/installation)
+You can find the official setup guide in the [shadcn/ui documentation](https://ui.shadcn.com/docs/installation).
 
-## What is shadcn?
+## What Makes shadcn/ui Different
 
-Recently, I had the time to tinker around with shadcn. Shadcn-ui is not a component library unlike normal UI frameworks, which means that components that shadcn-ui use are chunks of code that are stored locally inside your project for you to be able to use to edit at your own will. Shadcn is built on styling on top of the Radix UI and Tailwind CSS, meaning that the only dependencies used are Radix and Tailwind, and the components built are for your own personal customization.
+Unlike traditional component libraries you install as a single npm dependency, shadcn/ui copies component source files directly into your repository. Under the hood, those components wrap Radix UI primitives (which handle accessibility and keyboard behavior) styled with Tailwind CSS.
+
+Running a command like `npx shadcn-ui@latest add accordion` drops the component right into your project so you import it like any other local file:
 
 ```tsx
 import {
@@ -35,22 +37,12 @@ import {
 } from "@/components/ui/accordion";
 ```
 
-For example, shadcn-ui requires the user to import components that are installed/copy-pasted with `npx shadcn-ui@latest add accordion`, and the code is now part of your source code.
+Because the code lives in your repo, you can edit markup, classes, or behavior directly without fighting CSS overrides or waiting on upstream library maintainers.
 
-## shadcn vs other UI libraries
+## Trade-offs From a Beginner's Perspective
 
-One common point of comparison I noticed with shadcn was that it was always compared to Mantine. I haven't had experience with Mantine, but it seems to be a component library, similar to shadcn, and I will most likely look into it in the future.
+My first impression of shadcn/ui was mixed in an interesting way. On one hand, it let me assemble clean, accessible React UIs in an hour without building modals, dropdowns, or accordions from scratch.
 
-## My Experience
+On the other hand, owning the source code shifts maintenance onto you. With a packaged library like Mantine or MUI, bumping a version updates every component at once. With shadcn/ui, once you copy a component into `components/ui/`, it's your code to maintain and update. For experienced frontend teams that need full design control, that's a clear win. For someone still learning React and CSS fundamentals, it can feel like a lot of generated boilerplate to manage—and it's easy to skip learning how accessible components actually work underneath.
 
-I first found out about shadcn-ui from YouTube videos, in which it was praised as a new format type of frontend component library.
-
-My initial experience with shadcn-ui was relatively lukewarm. I enjoyed how it was able to get things off the ground really quickly with pre-defined components with much better control.
-
-Since shadcn-ui adds the component directly to your source code, for a relative beginner, it might be more difficult for someone to have to maintain and manage, instead of using code retrieved from within a package; However, this downside doesn't apply to that of a professional, for which one might prefer the higher customizability of components imported directly into your source code.
-
-Embracing the beginner mindset, shadcn-ui is convenient and fast for a beginner to spin up a few components in an hour and create a working draft of a React application as fast as possible. However, perhaps for someone relatively newer to frontend UI libraries or the frontend scene in general, I'd believe that having the ability to create your own components from scratch would be a valuable learning experience and more important depending on the use-case.
-
-I read through a bunch of discourse on shadcn, and people seemed to agree that as a beginner, one should try to implement UI components yourself without any external libraries purely for learnings sake, then afterwards use UI component libraries to save time once you want to create a working product.
-
-I might be experimenting with shadcn-ui more in the future or similar UI components "libraries" such as Mantine and Radix, but that will be for another time!
+A reasonable middle ground I've seen people recommend—and one I agree with—is to build a few core UI components from scratch at least once so you understand focus traps, keyboard navigation, and state, then reach for tools like shadcn/ui or Radix when your goal is shipping a product quickly.

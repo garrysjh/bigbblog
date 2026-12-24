@@ -3,7 +3,7 @@ import type { Site, SocialObjects } from "./types";
 export const SITE: Site = {
   website: "https://garryshi.com",
   author: "Garry Shi",
-  desc: "Notes and deep dives by Garry Shi on fintech mechanics, payment systems, miles optimization, and applied software engineering.",
+  desc: "Notes and essays by Garry Shi on applied AI, agentic workflows in organizations, fintech systems, and software engineering.",
   title: "Garry Shi",
   ogImage: "og.png",
   lightAndDarkMode: true,

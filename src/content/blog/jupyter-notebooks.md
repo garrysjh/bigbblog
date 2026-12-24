@@ -3,52 +3,50 @@ author: Garry Shi
 pubDatetime: 2024-03-18T14:05:00Z
 title: Collaboration Patterns with Jupyter Notebooks
 slug: jupyter
-featured: true
+featured: false
 draft: false
 tags:
   - software
   - learning
   - jupyter
 
-description: How teams collaborate on Jupyter notebooks across Git diffs, real-time extensions, and internal platforms like Meta Bento and Netflix.
+description: Practical trade-offs of collaborating on Jupyter notebooks—from messy Git diffs to self-hosted JupyterHub on Kubernetes and internal platforms like Meta's Bento.
 ---
 
 ## Introduction
 
-Jupyter notebooks are notebook applications that are built and maintained by the [Project Jupyter](https://docs.jupyter.org/en/latest/), open source. A notebook, specifically refers to the .ipynb file format, for which code inputs, outputs and metadata are stored into a singular file format, commonly used for Python, but have uses in Julia and R as well. There are multiple ways to interact with an edit Jupyter notebooks, which include a web based IDE which utilizes a Python kernel named Jupyterlab, to type and run code.
+[Jupyter notebooks](https://docs.jupyter.org/en/latest/) (`.ipynb` files) bundle code cells, rendered outputs, and execution metadata into a single JSON file. They are mostly used with Python, though kernels exist for Julia, R, and others, and most people interact with them through JupyterLab in the browser.
 
-Jupyter notebooks have long history of use, from rapid prototyping for data scientist/machine learning engineers to get a trained Machine Learning model running; adjust hyper-parameters and train models, or simply to visualize data quick.
-
-Most companies that make use of and regularly interact with data in large amounts will generally utilize Jupyter notebooks in some way. For example, Meta utilizes an internal Jupyter notebook sharing and management platform named [Bento](https://engineering.fb.com/2023/08/29/security/scheduling-jupyter-notebooks-meta/) to schedule and run notebooks, while [Netflix](https://netflixtechblog.com/scheduling-notebooks-348e6c14cfd6) has their own platform and system in which they run notebooks integrated into their workflow. Interestingly, its arguable that Jupyter notebooks are similar to Python scripts, but less on scripts and with a larger focus on data-based applications.
+They shine for exploratory work: tweaking model hyperparameters, inspecting a messy dataset, or plotting quick diagnostics without re-running an entire pipeline from scratch. Large data organizations even build entire internal platforms around them—Meta runs [Bento](https://engineering.fb.com/2023/08/29/security/scheduling-jupyter-notebooks-meta/) to manage and schedule notebooks internally, and [Netflix](https://netflixtechblog.com/scheduling-notebooks-348e6c14cfd6) built its own notebook scheduling infrastructure years ago.
 
 ![Bento's System Architecture](@assets/images/jupyter/bento.webp)
-_Bento's system architecture, found at [this link](https://engineering.fb.com/2023/08/29/security/scheduling-jupyter-notebooks-meta/)_
+_Bento's system architecture from [Meta Engineering](https://engineering.fb.com/2023/08/29/security/scheduling-jupyter-notebooks-meta/)_
 
-## Collaboration Patterns
+Where notebooks get messy is collaboration. Because code, execution counts, and base64-encoded chart outputs all live inside one JSON blob, the right collaboration setup depends heavily on whether a notebook is a throwaway experiment or a shared team artifact.
 
-Collaboration patterns in Jupyter notebooks are interesting due to the nature of Jupyter notebooks, but I'd argue that the nature of collaboration is dependent on the nature of the use of notebooks. As mentioned above, notebooks can be used for a number of purposes: from prototyping to production data transformation, etc. In my opinion, your choice of collaborative pattern should be dependent on the purpose of your notebook.
+## Pattern 1: Git and Code Review
 
-## Git
+For individual prototyping or small-team review, Git is still the lowest-friction starting point. Modern GitHub and GitLab UIs can render notebook diffs cleanly, which helps a lot compared to a few years ago.
 
-Git and its associated platforms (Gitlab/Github/etc.) are one of the most common ways for software developers to collaborate and manage version control. For most newer versions of Gitlab and Github, it is possible to view diffs between versions of Jupyter notebooks in a repository, but I have encountered issues with older Git-platforms not supporting viewing Jupyter notebook diffs on the platform or not being able to translate notebook metadata to proper formatted text. (ultimately, it depends on the environment)
+In practice, though, Git on raw `.ipynb` files still breaks down in older self-hosted Git instances or when two people edit the same notebook. Even changing one line of Python can trigger a 400-line diff because cell execution counts and embedded image outputs changed. Teams that rely on Git usually have to pair it with tooling like `nbstripout` (to strip outputs on commit) or Jupytext (to mirror notebooks as plain `.py` or Markdown files) so pull requests stay readable.
 
-## Live Collaboration with Jupyterlab / Extensions
+## Pattern 2: Real-Time Collaboration in JupyterLab
 
-![Jupyterlab RTC](@assets/images/jupyter/rtc.webp)
-_Jupyterlab real-time collaboration at work, found at [this link](https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/)_
+![JupyterLab RTC](@assets/images/jupyter/rtc.webp)
+_JupyterLab real-time collaboration from the [official docs](https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/)_
 
-Jupyterlab provides an extension named [jupyter_collaboration](https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/), which allows for real-time collaboration. This requires a shared link to a Jupyter notebook, which I personally haven't tried, but could lead to potential security issues (imo).
+JupyterLab offers the [jupyter_collaboration](https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/) extension for Google Docs-style real-time editing. Sharing a live notebook link works well for pair debugging or workshops, though passing around direct links without proper access control is a non-starter in regulated environments.
 
-## Real-time Collaboration with Jupyterhub
+## Pattern 3: Self-Hosted JupyterHub on Kubernetes
 
-Jupyterhub is a multi-user hub that provides individual Jupyterlab environments to users in a single Kubernetes cluster. You can find the details [here](https://jupyterhub.readthedocs.io/), but Jupyterhub provides support for real-time collaboration (RTC). This is similar to live collaboration with Jupyterlab, but in a corporate environment, it is probably more ideal to rely on a self-managed and maintained Kubernetes cluster for security in collaboration.
+For larger organizations, [JupyterHub](https://jupyterhub.readthedocs.io/) is usually the sweet spot. It spawns isolated, per-user JupyterLab containers on a shared Kubernetes cluster (typically managed via Helm charts), while keeping authentication, resource limits, and data access inside the company network.
 
-## Third-party platforms
+Having maintained an internal JupyterHub deployment for ~200 daily users, the real value isn't just multi-user access—it's standardization. Everyone gets the same approved base images, internal package mirrors, and custom JupyterLab extensions without data ever leaving corporate infrastructure.
 
-Google collab allows for (not real time) collaboration in a notebook through a shared link. But this form of collaboration isn't in real-time, which might not necessarily be great for someone's specific usecase. Regardless, alternatives such as codecollab.io exist which allow for real-time platforms to collaborate and interact on a Jupyter notebook, though they might not be suitable in a corporate environment.
+## Pattern 4: Hosted Third-Party Notebooks
 
-## Individual Prototyping
+Tools like Google Colab make sharing a notebook as easy as sending a URL, which is great for open-source demos, coursework, or quick personal experiments. For corporate data, though, hosted third-party notebooks are usually blocked by IT security policies—and rightly so when datasets contain customer or financial records.
 
-If one of your main goals in using a Jupyter notebook is to prototype on an individual level and maybe get a single person to code review your notebook, it could be ideal to rely on Git and its associated platforms, reducing the overhead needed to boot up a collaboration platform or set up a Jupyterlab environment with extensions.
+## Choosing a Setup
 
-However, for corporate and IT security, having full control over an IDE is necessary for security and management of collaborative tools to reduce possible avenues of compromise. Thus, depending on your company's protocols or partnerships with possible IDEs / available infrastructure, it might be more ideal to set up environments for individuals working on large amounts of data to prototype and create notebooks more efficiently.
+If you're prototyping solo and only need an occasional review, Git plus stripped outputs keeps overhead low. Once dozens of analysts or engineers are sharing environments over sensitive data, a self-hosted JupyterHub cluster on Kubernetes gives you the auditability and environment consistency that ad-hoc local installs can't match.

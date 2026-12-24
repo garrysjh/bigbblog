@@ -1,6 +1,6 @@
 # garryshi.com
 
-Personal blog and writing archive for [Garry Shi](https://garryshi.com), covering fintech mechanics, payment systems, miles optimization, and applied software engineering.
+Personal blog and writing archive for [Garry Shi](https://garryshi.com), covering applied AI, agentic workflows in organizations, fintech systems, and software engineering.
 
 Built with [Astro](https://astro.build), Tailwind CSS, and Markdown content collections, deployed statically via GitHub Pages.
 
