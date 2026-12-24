@@ -41,7 +41,7 @@ Public codebases, research, and interactive UI ports live on [Projects](/project
 
 I'm open to conversations around **Solutions Architecture, Forward Deployed Engineering, Applied AI, and code-heavy Technical Account Management / Partner Engineering** roles—as well as select **freelance builds and technical advisory** across web applications, API integrations, and internal AI workflow automation.
 
-- **Email:** [garrysjh@gmail.com](mailto:garrysjh@gmail.com)
-- **Resume / CV:** Available on request — [request via email](mailto:garrysjh@gmail.com?subject=Resume%20Request)
+- **Email:** [garryshi@gmail.com](mailto:garryshi@gmail.com)
+- **Resume / CV:** Available on request — [request via email](mailto:garryshi@gmail.com?subject=Resume%20Request)
 - **LinkedIn:** [linkedin.com/in/garryshi](https://www.linkedin.com/in/garryshi/)
 - **GitHub:** [github.com/garrysjh](https://github.com/garrysjh)
