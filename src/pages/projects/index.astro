@@ -44,13 +44,13 @@ const projects = (
             {data.coverImage && (
               <a
                 href={`/projects/${slug}/`}
-                class="mt-4 block overflow-hidden border border-skin-line bg-skin-card bg-opacity-30"
+                class="mt-4 flex max-h-80 items-center justify-center overflow-hidden border border-skin-line bg-skin-card bg-opacity-30 p-2"
               >
                 <Image
                   src={data.coverImage}
                   alt={data.coverAlt ?? data.title}
                   width={960}
-                  class="aspect-[16/9] w-full object-contain"
+                  class="max-h-72 w-auto max-w-full object-contain"
                 />
               </a>
             )}
