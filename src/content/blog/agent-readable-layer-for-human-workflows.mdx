@@ -24,6 +24,75 @@ When teams try to wire an AI agent into those assets, the default move is to exp
 
 People rarely design spreadsheets like normalized database tables. They arrange them around what looks clean visually: side-by-side left and right columns separated by a blank spacer column (for example, "Standard Tier" in columns A–C and "Enterprise Tier" in columns E–G) that don't read sequentially row-by-row, stacked sub-tables with merged section banners and footnotes tucked off to the right, or block-and-arrow flowcharts laid out on a 2D grid with unicode arrows (`↓`, `←`, `→`) and color-coded cells.
 
+<div class="not-prose my-6 border border-skin-line bg-skin-card bg-opacity-30 p-4">
+  <div class="mb-3 font-mono text-xs text-skin-accent">
+    Visual layout vs. naive CSV export
+  </div>
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div class="border border-skin-line bg-skin-fill p-3">
+      <div class="mb-2 font-mono text-xs font-semibold text-skin-base">
+        What humans actually build in Sheets
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse font-mono text-[11px]">
+          <thead>
+            <tr>
+              <th class="border border-skin-line bg-skin-card bg-opacity-40 px-1.5 py-1 opacity-60">A</th>
+              <th class="border border-skin-line bg-skin-card bg-opacity-40 px-1.5 py-1 opacity-60">B</th>
+              <th class="w-4 border border-skin-line bg-skin-card bg-opacity-40 px-1 py-1 opacity-60">C</th>
+              <th class="border border-skin-line bg-skin-card bg-opacity-40 px-1.5 py-1 opacity-60">D</th>
+              <th class="border border-skin-line bg-skin-card bg-opacity-40 px-1.5 py-1 opacity-60">E</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" class="border border-skin-line bg-skin-accent bg-opacity-15 px-2 py-1 text-center font-semibold">
+                Q1 Pricing &amp; Approvals (merged banner)
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" class="border border-skin-line bg-skin-card bg-opacity-30 px-2 py-1 font-semibold">Standard</td>
+              <td class="border border-skin-line bg-skin-card bg-opacity-50"></td>
+              <td colspan="2" class="border border-skin-line bg-skin-card bg-opacity-30 px-2 py-1 font-semibold">Enterprise</td>
+            </tr>
+            <tr>
+              <td class="border border-skin-line px-2 py-1">Starter</td>
+              <td class="border border-skin-line px-2 py-1">2.9%</td>
+              <td class="border border-skin-line bg-skin-card bg-opacity-50"></td>
+              <td class="border border-skin-line px-2 py-1">Custom</td>
+              <td class="border border-skin-line px-2 py-1">1.8%</td>
+            </tr>
+            <tr>
+              <td class="border border-skin-line px-2 py-1">Growth</td>
+              <td class="border border-skin-line px-2 py-1">2.4%</td>
+              <td class="border border-skin-line bg-skin-card bg-opacity-50"></td>
+              <td colspan="2" class="border border-skin-line px-2 py-1 italic opacity-75">*Ask finance &gt; $5k</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-2 font-mono text-[11px] opacity-70">
+        Col C is a blank visual spacer; row 4 col D is a footnote, not a tier.
+      </div>
+    </div>
+
+    <div class="flex flex-col border border-skin-line bg-skin-fill p-3">
+      <div class="mb-2 font-mono text-xs font-semibold text-skin-base">
+        What a naive CSV dump hands an agent
+      </div>
+      <pre class="flex-1 overflow-x-auto border border-skin-line bg-skin-card bg-opacity-30 p-2.5 font-mono text-[11px] leading-relaxed text-skin-base"><code>{`Q1 Pricing & Approvals,,,,
+
+Standard,,,Enterprise,
+Starter,2.9%,,Custom,1.8%
+Growth,2.4%,,\*Ask finance > $5k,`}</code></pre>
+<div class="mt-2 font-mono text-[11px] opacity-70">
+Unrelated left/right tables collide on the same row, and the footnote parses like a pricing tier.
+</div>
+</div>
+
+  </div>
+</div>
+
 A human scans those visual cues in ten seconds and knows which cells belong together. Dump that sheet sequentially to CSV for an LLM, and unrelated left/right columns collide on the same line while floating `YES` / `NO` labels lose their arrows.
 
 What I've been learning is that wiring agents into real-world docs starts with identifying how a human reader is meant to interact with the UI, then compiling that visual grammar into the right data structure.
