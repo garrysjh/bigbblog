@@ -65,7 +65,7 @@
     prose-table:text-skin-base prose-th:border
     prose-th:border-skin-line prose-td:border
     prose-td:border-skin-line prose-img:!my-4
-    prose-img:mx-auto prose-img:border
+    prose-img:mx-auto prose-img:max-h-[520px] prose-img:w-auto prose-img:object-contain prose-img:border
     prose-img:border-skin-line prose-hr:!border-skin-line;
   }
   .prose a {

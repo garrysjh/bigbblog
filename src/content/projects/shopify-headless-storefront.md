@@ -15,8 +15,8 @@ stack:
   - React
   - Oxygen
   - Vite
-coverImage: "../../assets/images/projects/string-of-kisses-hydrogen.png"
-coverAlt: "Shopify Hydrogen headless commerce storefront architecture"
+coverImage: "../../assets/images/projects/shopify-hydrogen-architecture.svg"
+coverAlt: "Headless Shopify Hydrogen + Remix + Oxygen architecture diagram based on the storefront codebase"
 repoUrl: "https://github.com/garrysjh/hydrogen-storefront"
 writeupSlug: "hydrogen-shopify"
 order: 1
@@ -34,7 +34,7 @@ A boutique fashion e-commerce brand needed more creative and interactive control
 
 ## Architecture & Key Decisions
 
-1. **Hydrogen + Remix over standard Shopify Liquid themes:** Liquid templates constrained custom animations and interactive UI components. Hydrogen provided full React/TypeScript control while retaining Shopify's native cart, inventory, and PCI-compliant checkout infrastructure.
+1. **Hydrogen + Remix over standard Shopify Liquid themes:** Liquid templates constrained custom animations and interactive UI components. Structuring the frontend around Remix (`entry.server.tsx`, `Layout.tsx`, `Header.tsx`, `Cart.tsx`, `Search.tsx`, `Aside.tsx`) provided full React/TypeScript control while retaining Shopify's native cart, inventory, and PCI-compliant checkout infrastructure.
 2. **Automated GraphQL Codegen (`@shopify/hydrogen-codegen`):** Generating TypeScript types directly from Storefront API queries caught schema mismatches at build time instead of runtime, reducing integration bugs during rapid frontend iteration.
 3. **Oxygen edge hosting:** Deploying directly on Oxygen kept Storefront API latency low and simplified CI/CD and DNS cutover compared to self-hosting a Remix Node server.
 

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="PyTorch MAML and MAMO Meta-Learning Recommender Architecture">
+  <rect width="1200" height="630" fill="#fcfbf7" />
+  <rect x="20" y="20" width="1160" height="590" fill="none" stroke="#dad6cc" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="56" y="72" font-family="IBM Plex Mono, monospace" font-size="14" fill="#0f2b48" letter-spacing="1.5">ARCHITECTURE · GITHUB.COM/GARRYSJH/FYP-META</text>
+  <text x="56" y="108" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#1a1a1a">MAML &amp; MAMO Cold-Start Recommender Pipeline (PyTorch)</text>
+  <line x1="56" y1="128" x2="1144" y2="128" stroke="#dad6cc" stroke-width="1" />
+
+  <!-- Stage 1: Episodic Data -->
+  <rect x="56" y="164" width="250" height="360" rx="4" fill="#f2f0e9" stroke="#0f2b48" stroke-width="1.5" />
+  <text x="76" y="198" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0f2b48">1. EPISODIC TASKS</text>
+  <text x="76" y="216" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">data_preparation.py</text>
+  <line x1="76" y1="228" x2="286" y2="228" stroke="#dad6cc" />
+
+  <rect x="76" y="246" width="210" height="72" rx="3" fill="#fcfbf7" stroke="#dad6cc" />
+  <text x="90" y="268" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1a1a1a">MovieLens-32M</text>
+  <text x="90" y="288" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">ratings.csv sampled per</text>
+  <text x="90" y="304" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">user task (batch = 4)</text>
+
+  <rect x="76" y="334" width="210" height="74" rx="3" fill="#fcfbf7" stroke="#0f2b48" stroke-dasharray="4 3" />
+  <text x="90" y="356" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0f2b48">Support Set (S)</text>
+  <text x="90" y="376" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1a1a1a">n_support = 10 ratings</text>
+  <text x="90" y="394" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">Drives inner-loop adapt</text>
+
+  <rect x="76" y="424" width="210" height="74" rx="3" fill="#fcfbf7" stroke="#dad6cc" />
+  <text x="90" y="446" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1a1a1a">Query Set (Q)</text>
+  <text x="90" y="466" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1a1a1a">n_query = 5 ratings</text>
+  <text x="90" y="484" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">Computes meta-loss</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="306" y1="344" x2="352" y2="344" stroke="#0f2b48" stroke-width="2" />
+  <polygon points="352,338 364,344 352,350" fill="#0f2b48" />
+
+  <!-- Stage 2: MAML Inner/Outer Loop -->
+  <rect x="366" y="164" width="490" height="360" rx="4" fill="#f2f0e9" stroke="#0f2b48" stroke-width="1.5" />
+  <text x="388" y="198" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0f2b48">2. MAML + MAMO META-OPTIMIZATION</text>
+  <text x="388" y="216" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">maml.py · mamo.py</text>
+  <line x1="388" y1="228" x2="834" y2="228" stroke="#dad6cc" />
+
+  <rect x="388" y="246" width="446" height="82" rx="3" fill="#fcfbf7" stroke="#dad6cc" />
+  <text x="404" y="268" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1a1a1a">MAMLRecommender (Functional Forward Pass)</text>
+  <text x="404" y="288" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1a1a1a">nn.Embedding(n_items, 50) → Linear(50→H) → ReLU → Linear(H→H) → ReLU → Linear(H→1)</text>
+  <text x="404" y="308" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">Inner loop: clone_params() + autograd.grad(..., create_graph=True) · 1–5 steps</text>
+
+  <rect x="388" y="344" width="446" height="88" rx="3" fill="#0f2b48" />
+  <text x="404" y="368" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#fcfbf7">MAMORecommender (Memory-Augmented Extension)</text>
+  <text x="404" y="388" font-family="IBM Plex Mono, monospace" font-size="11" fill="#d8e4f0">task_embedding = mean(item_embeddings(support_x))</text>
+  <text x="404" y="406" font-family="IBM Plex Mono, monospace" font-size="11" fill="#d8e4f0">memory_out = memory_module(task_embedding)  [memory_size = 200, hidden = 200]</text>
+  <text x="404" y="422" font-family="IBM Plex Mono, monospace" font-size="11" fill="#d8e4f0">combination_network(concat[maml_output, memory_out]) → predicted rating</text>
+
+  <rect x="388" y="446" width="446" height="52" rx="3" fill="#fcfbf7" stroke="#dad6cc" />
+  <text x="404" y="468" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1a1a1a">Outer Meta-Update (Adam + MSE Loss on Query Set)</text>
+  <text x="404" y="486" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">Serializes checkpoints: maml_recommender.pth · mamo_recommender.pth</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="856" y1="344" x2="902" y2="344" stroke="#0f2b48" stroke-width="2" />
+  <polygon points="902,338 914,344 902,350" fill="#0f2b48" />
+
+  <!-- Stage 3: Ranking Eval -->
+  <rect x="916" y="164" width="228" height="360" rx="4" fill="#f2f0e9" stroke="#0f2b48" stroke-width="1.5" />
+  <text x="936" y="198" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0f2b48">3. TOP-K EVAL</text>
+  <text x="936" y="216" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">evaluation.py</text>
+  <line x1="936" y1="228" x2="1124" y2="228" stroke="#dad6cc" />
+
+  <rect x="936" y="250" width="188" height="62" rx="3" fill="#fcfbf7" stroke="#dad6cc" />
+  <text x="952" y="276" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0f2b48">NDCG@10</text>
+  <text x="952" y="296" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">Position-weighted gain</text>
+
+  <rect x="936" y="330" width="188" height="62" rx="3" fill="#fcfbf7" stroke="#dad6cc" />
+  <text x="952" y="356" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0f2b48">Precision@K</text>
+  <text x="952" y="376" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">Relevant share in top-K</text>
+
+  <rect x="936" y="410" width="188" height="62" rx="3" fill="#fcfbf7" stroke="#dad6cc" />
+  <text x="952" y="436" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0f2b48">Recall@K</text>
+  <text x="952" y="456" font-family="IBM Plex Mono, monospace" font-size="11" fill="#555">Coverage of user likes</text>
+
+  <!-- Footer -->
+  <text x="56" y="572" font-family="IBM Plex Mono, monospace" font-size="12" fill="#555">Published on DR-NTU (2025) · PyTorch · MovieLens-32M · Cold-Start Personalized Recommendation</text>
+</svg>

@@ -13,6 +13,8 @@ stack:
   - Meta-Learning (MAML / MAMO)
   - Recommender Systems
   - MovieLens-32M
+coverImage: "../../assets/images/projects/fyp-mamo-architecture.svg"
+coverAlt: "PyTorch MAML and MAMO meta-learning recommender pipeline architecture from fyp-meta"
 repoUrl: "https://github.com/garrysjh/fyp-meta"
 paperUrl: "https://dr.ntu.edu.sg/entities/publication/bf2d1790-7e69-4361-943f-e85c6d6cb893"
 order: 3
@@ -25,7 +27,7 @@ Collaborative filtering models struggle when recommending items to new users or 
 ## My Responsibilities
 
 - **Data Pipeline (`data_preparation.py`):** Built preprocessing pipelines to structure the **MovieLens-32M** dataset into episodic meta-learning support/query tasks simulating cold-start users.
-- **Model Implementation (`maml.py`, `mamo.py`):** Implemented MAML and MAMO training loops in PyTorch with serialized model checkpoints (`maml_recommender.pth`, `mamo_recommender.pth`).
+- **Model Implementation (`maml.py`, `mamo.py`):** Implemented `MAMLRecommender` (`nn.Embedding(n_items, 50)` + 3-layer MLP with a manual functional forward pass `forward_with_params` and `torch.autograd.grad(..., create_graph=True)` for second-order meta-gradients) and `MAMORecommender` (`hidden_dim=200`, `memory_size=200`, fusing mean support-set `task_embedding` memory outputs with MAML predictions), serialized to `maml_recommender.pth` and `mamo_recommender.pth`.
 - **Offline Ranking Evaluation (`evaluation.py`, `evaluate_mamo.py`):** Built a standardized evaluation suite computing **NDCG@10**, **Precision@K**, and **Recall@K** across cold-start test tasks.
 
 ## Architecture & Key Decisions

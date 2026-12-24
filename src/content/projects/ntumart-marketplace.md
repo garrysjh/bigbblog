@@ -17,8 +17,8 @@ stack:
   - Google Maps API
   - ARCore SDK
   - DialogFlow
-coverImage: "../../assets/images/projects/ntumart-app.png"
-coverAlt: "NTUMart Flutter mobile marketplace application screenshot"
+coverImage: "../../assets/images/projects/ntumart-home-chatbot.png"
+coverAlt: "NTUMart Flutter home screen, category filtering, suggested products, and DialogFlow AI chatbot"
 repoUrl: "https://github.com/garrysjh/NTUMart"
 order: 2
 ---
@@ -38,6 +38,17 @@ NTU hall residents frequently buy and sell furniture, textbooks, and electronics
 1. **Flutter + Spring Boot REST split:** Separating the cross-platform Flutter client from a stateless Spring Boot REST API allowed the 10-person team to parallelize mobile UI and backend/database development cleanly against a shared Postman contract.
 2. **NTU-email-gated JWT authentication:** Restricting registration to NTU emails with signed JWTs prevented external spoofing and increased buyer/seller trust for in-person campus handoffs.
 3. **Modular external integrations:** Isolating Google Maps, DialogFlow, and ARCore behind dedicated client/service wrappers prevented third-party SDK friction from blocking core listing and checkout flows.
+
+## Application UI & Key Features
+
+![NTUMart browse, search, and 4-photo listing creation screens](@assets/images/projects/ntumart-browse-listing.png)
+_Product search, category browse, and multi-photo item listing flow in Flutter._
+
+![NTUMart Hall 6 community stories and Level 34 message board](@assets/images/projects/ntumart-community.png)
+_Hall-scoped community stories and message board for incoming and outgoing hall residents._
+
+![NTUMart product page with Google Maps seller location and ARCore 3D view](@assets/images/projects/ntumart-product-ar.png)
+_Product detail view integrating Google Maps campus pickup location and ARCore 3D object placement._
 
 ## Outcomes
 
