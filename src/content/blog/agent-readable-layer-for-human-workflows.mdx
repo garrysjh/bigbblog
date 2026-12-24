@@ -1,7 +1,7 @@
 ---
 author: Garry Shi
 pubDatetime: 2026-12-24T14:00:00Z
-title: "One Artifact, Two Interfaces: Using Data Structures to Turn Visual Sheets and Flowcharts into Agent APIs"
+title: "Turning Human Spreadsheets into Agent-Readable APIs"
 slug: agent-readable-layer-for-human-workflows
 featured: true
 draft: false
@@ -20,9 +20,9 @@ import TableCompilerDemo from "@components/islands/TableCompilerDemo";
 
 Most organizations already have their real operating logic documented, just not in a format software can read. Support playbooks, pricing grids, onboarding checklists, and approval matrices usually live in Google Sheets, slide decks, Notion pages, or Figma boards built for human eyes.
 
-When teams try to wire an AI agent into those assets, the default move is to export the file as CSV or plain text, paste it into a system prompt, and hope the model follows along. In practice, that breaks almost immediately, and not just on flowcharts.
+When teams try to wire an AI agent into those assets, the default move is to export the file as CSV or plain text, paste it into a system prompt, and hope the model follows along. In practice, that breaks fast.
 
-People rarely design spreadsheets like normalized database tables. They arrange them around what looks clean visually: side-by-side left and right columns separated by a blank spacer column (for example, "Standard Tier" in columns A–C and "Enterprise Tier" in columns E–G) that don't read sequentially row-by-row, stacked sub-tables with merged section banners and footnotes tucked off to the right, or block-and-arrow flowcharts laid out on a 2D grid with unicode arrows (`↓`, `←`, `→`) and color-coded cells.
+People rarely design spreadsheets like normalized database tables. They arrange them around what looks clean visually: side-by-side left and right columns separated by a blank spacer column (for example, "Standard Tier" in columns A–C and "Enterprise Tier" in columns E–G) that don't read sequentially row-by-row. You also see stacked sub-tables with merged section banners, footnotes tucked off to the right, and block-and-arrow flowcharts laid out on a 2D grid with unicode arrows (`↓`, `←`, `→`) and color-coded cells.
 
 <div class="not-prose my-6 border border-skin-line bg-skin-card bg-opacity-30 p-4">
   <div class="mb-3 font-mono text-xs text-skin-accent">
@@ -80,11 +80,7 @@ People rarely design spreadsheets like normalized database tables. They arrange 
       <div class="mb-2 font-mono text-xs font-semibold text-skin-base">
         What a naive CSV dump hands an agent
       </div>
-      <pre class="flex-1 overflow-x-auto border border-skin-line bg-skin-card bg-opacity-30 p-2.5 font-mono text-[11px] leading-relaxed text-skin-base"><code>{`Q1 Pricing & Approvals,,,,
-
-Standard,,,Enterprise,
-Starter,2.9%,,Custom,1.8%
-Growth,2.4%,,\*Ask finance > $5k,`}</code></pre>
+      <pre class="flex-1 overflow-x-auto border border-skin-line bg-skin-card bg-opacity-30 p-2.5 font-mono text-[11px] leading-relaxed text-skin-base"><code>{"Q1 Pricing & Approvals,,,,\nStandard,,,Enterprise,\nStarter,2.9%,,Custom,1.8%\nGrowth,2.4%,,*Ask finance > $5k,"}</code></pre>
 
 <div class="mt-2 font-mono text-[11px] opacity-70">
 Unrelated left/right tables collide on the same row, and the footnote parses like a pricing tier.
@@ -94,7 +90,7 @@ Unrelated left/right tables collide on the same row, and the footnote parses lik
   </div>
 </div>
 
-A human scans those visual cues in ten seconds and knows which cells belong together. Dump that sheet sequentially to CSV for an LLM, and unrelated left/right columns collide on the same line while floating `YES` / `NO` labels lose their arrows.
+A human scans those visual cues in ten seconds and knows which cells belong together, whereas a sequential CSV export flattens everything into one stream of commas and floating labels.
 
 What I've been learning is that wiring agents into real-world docs starts with identifying how a human reader is meant to interact with the UI, then compiling that visual grammar into the right data structure.
 
@@ -264,7 +260,7 @@ With the example support flowchart compiled into a directed graph, an agent foll
 
 1. **Linear intake (`F1 -> F5`):** Follow the initial linked-list spine: receive an email, extract the order ID and intent, and arrive at the first decision node (refund request or not).
 2. **Policy checks (`C8 -> C10 -> B13`):** On the `YES` edge, call an order lookup tool, verify the 30-day window, and check whether the refund amount is at or below \$50.
-3. **Bounded autonomy (`A16` vs `C16`):** If eligible and under \$50, invoke `billing.issue_refund()`, send confirmation, and log an audit entry. Above \$50, the graph explicitly routes to an L2 approval ticket and a 24-hour review notice. The agent never guesses whether it has authority to refund \$500.
+3. **Auto-refund vs. escalation (`A16` vs `C16`):** If eligible and under \$50, invoke `billing.issue_refund()`, send confirmation, and log an audit entry. Above \$50, the graph explicitly routes to an L2 approval ticket and a 24-hour review notice. The agent never guesses whether it has authority to refund \$500.
 4. **Fallback routing (`D13`, `I8 -> H13 / J13`):** Out-of-window requests branch on VIP status (escalate vs. store credit). Non-refund requests split into self-serve tools (live tracking, password reset) versus human L2 triage with an attached summary.
 
 Each node maps cleanly to either an LLM judgment (classifying intent, drafting a reply) or a deterministic tool call (order lookup, billing refund, ticket assignment).
@@ -287,7 +283,7 @@ Because the compiled output is structured JSON (or Mermaid text), you can versio
 
 Once visual and technical views share one canonical schema, the loop can work in both directions. Humans edit the visual layout and the structure updates; when an agent encounters a recurring edge case in production, it can propose a new branch or row in structured text that renders back into the visual view for human sign-off.
 
-## Beyond flowcharts
+## Where else this pattern shows up
 
 The spreadsheet flowchart and outlet roster are simple starting points, but the same pattern shows up anywhere humans organize information visually and agents need structure: multi-panel dashboards where side-by-side columns compile into nested JSON, finance approval matrices turned into deterministic lookup APIs, or workflow spec recorders that convert UI clicks into replayable specs.
 
