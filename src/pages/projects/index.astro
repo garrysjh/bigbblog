@@ -90,6 +90,16 @@ const projects = (
                   Live site
                 </a>
               )}
+              {data.paperUrl && (
+                <a
+                  href={data.paperUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
+                >
+                  Paper (DR-NTU)
+                </a>
+              )}
               {data.repoUrl && (
                 <a
                   href={data.repoUrl}

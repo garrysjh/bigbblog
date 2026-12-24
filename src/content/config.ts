@@ -42,6 +42,7 @@ const projects = defineCollection({
       coverAlt: z.string().optional(),
       repoUrl: z.string().url().optional(),
       liveUrl: z.string().url().optional(),
+      paperUrl: z.string().url().optional(),
       writeupSlug: z.string().optional(),
       demo: z.enum(["shopify", "ntumart", "fyp-meta", "koi-kiosk"]).optional(),
       featured: z.boolean().optional(),

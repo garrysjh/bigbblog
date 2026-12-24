@@ -35,6 +35,7 @@ const {
   coverAlt,
   repoUrl,
   liveUrl,
+  paperUrl,
   writeupSlug,
   demo,
 } = project.data;
@@ -102,16 +103,26 @@ const { Content } = await project.render();
       }
 
       {
-        (liveUrl || repoUrl || writeupSlug) && (
+        (liveUrl || paperUrl || repoUrl || writeupSlug) && (
           <div class="mt-5 flex flex-wrap gap-4 font-mono text-sm">
             {liveUrl && (
               <a
                 href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-skin-accent underline decoration-dashed underline-offset-4 hover:opacity-80"
+                class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
               >
-                Live Site ↗
+                Live site
+              </a>
+            )}
+            {paperUrl && (
+              <a
+                href={paperUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
+              >
+                Published paper (DR-NTU)
               </a>
             )}
             {repoUrl && (

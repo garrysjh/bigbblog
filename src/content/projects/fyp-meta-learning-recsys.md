@@ -14,6 +14,7 @@ stack:
   - Recommender Systems
   - MovieLens-32M
 repoUrl: "https://github.com/garrysjh/fyp-meta"
+paperUrl: "https://dr.ntu.edu.sg/entities/publication/bf2d1790-7e69-4361-943f-e85c6d6cb893"
 demo: "fyp-meta"
 order: 3
 ---
@@ -36,4 +37,5 @@ Collaborative filtering models struggle when recommending items to new users or 
 
 ## Outcomes
 
+- Published the full Final Year Project dissertation (_Meta learning for recommender systems_) on [DR-NTU](https://dr.ntu.edu.sg/entities/publication/bf2d1790-7e69-4361-943f-e85c6d6cb893).
 - Delivered a clean, reproducible PyTorch codebase implementing both MAML and MAMO on MovieLens-32M with standardized top-K ranking metrics.
