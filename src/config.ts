@@ -24,7 +24,9 @@ export const LOGO_IMAGE = {
 };
 
 export const ANALYTICS = {
-  umamiWebsiteId: import.meta.env.PUBLIC_UMAMI_WEBSITE_ID ?? "",
+  umamiWebsiteId:
+    import.meta.env.PUBLIC_UMAMI_WEBSITE_ID ||
+    "9ce14b0f-1641-4bbc-a29e-db58541d43fe",
   umamiScriptUrl: "https://cloud.umami.is/script.js",
   domains: "garryshi.com,www.garryshi.com",
 } as const;

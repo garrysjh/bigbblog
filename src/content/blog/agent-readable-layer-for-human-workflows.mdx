@@ -1,0 +1,185 @@
+---
+author: Garry Shi
+pubDatetime: 2026-12-24T14:00:00Z
+title: "One Artifact, Two Interfaces: Giving AI Agents an API Over Human Flowcharts"
+slug: agent-readable-layer-for-human-workflows
+featured: true
+draft: false
+tags:
+  - Applied AI
+  - Architecture
+  - Agents
+  - Apps Script
+  - Workflows
+description: How putting a lightweight compiler and API layer between human-readable assets (like Google Sheets flowcharts) and AI agents turns messy SOPs into reliable, testable workflows.
+---
+
+import FlowchartCompilerDemo from "@components/islands/FlowchartCompilerDemo";
+
+Most internal knowledge inside a company lives in formats built for human eyes: Google Sheets flowcharts, Slide decks, Notion tables, and Figma boards. When you try to wire an AI agent into those workflows, the first instinct is usually to export the file as text, paste it into a system prompt, and hope the model follows the rules.
+
+I ran into this directly at work while setting up an AI Customer Support agent. The agent needed to follow an existing decision flowchart that operations originally built to train L1 BPO and CS agents. The entire playbook lived in a Google Sheet, laid out visually as block-to-block cells connected by unicode arrows (`↓`, `←`, `→`) and color-coded backgrounds to distinguish automated steps from L2 escalations.
+
+A human agent can scan that sheet in ten seconds and know whether to refund an order or escalate it. An LLM handed the raw CSV export sees scattered text, dozens of empty commas, and floating `YES` / `NO` cells with no reliable way to tell which arrow points where.
+
+## Why forcing one side to switch fails
+
+When teams hit this wall, they usually pick one of two bad options:
+
+1. **Force operations to maintain a machine format.** Move the flowchart into YAML, JSON, or Mermaid inside a Git repo. Operations teams hate editing text syntax, stop updating it after two weeks, and the agent ends up running on a stale policy while the real rules migrate back into a private spreadsheet.
+2. **Force the agent to read the human format at runtime.** Feed screenshots into a vision model or dump raw spreadsheet ranges into the prompt. Even strong models occasionally misread a branch, skip a policy threshold, or hallucinate a transition when a sheet grows past a dozen blocks.
+
+Humans reason well spatially and visually. Agents and parsers work best on explicit graphs with strict contracts. Tools that force you to pick one lose.
+
+The better pattern is **one artifact with two interfaces**: keep the visual view where humans already work, and put a thin, deterministic compilation layer in front of it that exposes a clean machine-readable API (JSON state machine or Mermaid graph) for the agent.
+
+## Interactive demo: Sheet blocks synced with an agent graph
+
+Below is a working version of the Customer Support refund and ticket-triage flowchart. Edit any block on the left (or edit the Mermaid syntax directly on the right) and both views stay in sync, along with the compiled JSON payload and graph validation checks. You can also simulate incoming customer emails at the top to watch how an agent traverses the compiled graph.
+
+<FlowchartCompilerDemo client:visible />
+
+## Starting simple: Google Apps Script as a compiler and API
+
+You do not need a custom web platform to test this pattern. If your team's SOPs already live in Google Sheets, **Google Apps Script** gives you a zero-infrastructure compiler and HTTP endpoint in about 60 lines of JavaScript.
+
+Instead of letting the agent read raw cells, an Apps Script function reads both the cell values (`getDisplayValues()`) and the visual formatting (`getBackgrounds()`), walks the spatial arrows to build an adjacency list, and serves the compiled graph over a `doGet()` web app endpoint:
+
+```javascript
+const ARROW_CHARS = new Set(["↓", "←", "→", "↙", "↘", "↙   ↘"]);
+const BRANCH_LABELS = new Set(["YES", "NO"]);
+
+function compileFlowchart() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Sheet1");
+  const range = sheet.getDataRange();
+  const values = range.getDisplayValues();
+  const colors = range.getBackgrounds();
+
+  const nodes = [];
+  const coordToId = {};
+
+  // 1. Identify instruction, decision, and escalation blocks
+  for (let r = 0; r < values.length; r++) {
+    for (let c = 0; c < values[r].length; c++) {
+      const text = values[r][c].trim();
+      if (
+        !text ||
+        ARROW_CHARS.has(text) ||
+        BRANCH_LABELS.has(text.toUpperCase())
+      ) {
+        continue;
+      }
+      const id = `N${nodes.length + 1}`;
+      const bg = colors[r][c].toLowerCase();
+      const type =
+        bg === "#fef3c7"
+          ? "decision"
+          : bg === "#ffe4e6"
+            ? "escalate"
+            : bg === "#dbeafe"
+              ? "trigger"
+              : "action";
+
+      coordToId[`${r},${c}`] = id;
+      nodes.push({
+        id,
+        cell: sheet.getRange(r + 1, c + 1).getA1Notation(),
+        type,
+        instruction: text,
+        row: r,
+        col: c,
+        next: [],
+      });
+    }
+  }
+
+  // 2. Walk downward / branching arrows from each node to resolve edges
+  for (const node of nodes) {
+    const below = values[node.row + 1]?.[node.col]?.trim() || "";
+    if (below === "↓") {
+      const targetId = coordToId[`${node.row + 2},${node.col}`];
+      if (targetId) node.next.push({ target: targetId });
+    } else if (below.includes("↙") && below.includes("↘")) {
+      // Scan left for YES branch and right for NO branch
+      for (let dc = -1; dc >= -5; dc--) {
+        const label = values[node.row + 1]?.[node.col + dc]
+          ?.trim()
+          .toUpperCase();
+        if (BRANCH_LABELS.has(label)) {
+          const targetId = coordToId[`${node.row + 3},${node.col + dc}`];
+          if (targetId) node.next.push({ when: label, target: targetId });
+          break;
+        }
+      }
+      for (let dc = 1; dc <= 5; dc++) {
+        const label = values[node.row + 1]?.[node.col + dc]
+          ?.trim()
+          .toUpperCase();
+        if (BRANCH_LABELS.has(label)) {
+          const targetId = coordToId[`${node.row + 3},${node.col + dc}`];
+          if (targetId) node.next.push({ when: label, target: targetId });
+          break;
+        }
+      }
+    }
+  }
+
+  return {
+    schema_version: "1.0",
+    compiled_at: new Date().toISOString(),
+    entry_node: nodes[0]?.id || null,
+    nodes: nodes.map(({ row, col, ...clean }) => clean),
+  };
+}
+
+// Expose as a read-only JSON endpoint for the AI agent
+function doGet() {
+  const payload = JSON.stringify(compileFlowchart());
+  return ContentService.createTextOutput(payload).setMimeType(
+    ContentService.MimeType.JSON
+  );
+}
+```
+
+Deploy that script as a web app (restricted to your workspace or gated behind a shared secret header), and your Customer Support agent now fetches a clean, deterministic JSON graph instead of scraping a spreadsheet.
+
+## What an agent can do once the flowchart is structured
+
+Look at what happens when the flowchart expands beyond a simple three-box sketch into a real L1 Customer Support workflow:
+
+1. **Intake and classification (`F1 -> F5`):** The agent receives an email, extracts the order ID and customer intent, and hits the first decision node: does this email contain a refund request?
+2. **Policy checks (`C8 -> C10 -> B13`):** On the `YES` branch, the agent calls an internal order lookup tool, checks whether the purchase is within the 30-day window, and checks whether the refund amount is at or below \$50.
+3. **Bounded autonomy (`A16` vs `C16`):** If the order is eligible and under \$50, the agent calls `billing.issue_refund()`, emails confirmation, and logs an audit record. If the amount exceeds \$50, the graph explicitly routes the agent to draft an L2 approval ticket and notify the customer of a 24-hour review window. The agent never guesses whether it has authority to refund \$500.
+4. **Ineligible and non-refund routing (`D13`, `I8 -> H13 / J13`):** Out-of-window requests check VIP tier before either escalating to L2 or offering store credit. Non-refund emails split into self-serve actions (live tracking lookup, password reset links) versus complex tickets assigned to the L2 human queue with a 4-hour SLA acknowledgment and an attached email summary.
+
+Every step maps cleanly to either an LLM judgment (classifying intent, drafting a polite reply) or a deterministic tool call (order lookup, billing refund, CRM check, Zendesk assignment).
+
+## Four benefits of an agent-readable API layer
+
+Putting a compilation and API layer between human assets and AI agents pays off in four concrete ways:
+
+### 1. Zero workflow disruption for non-technical teams
+
+Operations leads and BPO trainers keep editing the Google Sheet they already own. When policy changes (for example, raising the auto-refund threshold from \$50 to \$75), they update one cell in the spreadsheet. The next API fetch compiles the new threshold automatically with no engineering ticket or prompt rewrite.
+
+### 2. Compile-time validation catches broken SOPs
+
+Human-maintained flowcharts are full of silent bugs: a decision diamond with a `YES` arrow and no `NO` path, an orphaned box left behind after a policy update, or a terminal step that never specifies whether to close the ticket. A compiler can validate the graph before the agent ever sees it and flag broken cells directly in the sheet.
+
+### 3. Diffable, testable agent behavior
+
+Because the compiled output is structured JSON (or Mermaid text), you can store snapshots, diff policy changes over time, and run automated regression tests against the graph. Before deploying a policy change, you can replay 50 historical support emails through the new graph and verify that no high-value refunds slip into the auto-approve path.
+
+### 4. A path to bidirectional workflows
+
+Today, the flow is mostly one-way: human edits the visual asset, compiler updates the machine graph. Once both views share a canonical schema, the loop can close in the other direction. When an agent encounters a recurring edge case in production (say, partial refunds on bundled items), it can propose a new branch in structured text that renders back into the visual diagram for an ops manager to approve or reject.
+
+## Beyond Customer Support flowcharts
+
+The Google Sheet refund flow is a simple starting point, but the same architecture shows up across almost every enterprise agent project:
+
+- **Merchant onboarding and KYC checklists** maintained in Notion or spreadsheets, compiled into state machines for verification agents.
+- **Approval chains and procurement matrices** where finance edits a visual table and an internal MCP server enforces the exact routing rules.
+- **UI and workflow spec recorders** where a human clicks through a legacy admin portal visually and the system emits a structured, replayable spec underneath.
+
+Whenever you find yourself pasting a messy human document into a prompt and praying the model interprets the layout right, pause and ask whether you actually need a better prompt or a 60-line compiler. Most of the time, the API layer is cheaper to build, easier to test, and far less likely to break on a Friday afternoon.
