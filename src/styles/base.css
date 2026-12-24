@@ -71,6 +71,9 @@
   .prose a {
     @apply break-words hover:!text-skin-accent;
   }
+  .prose .not-prose {
+    @apply text-skin-base;
+  }
   .prose thead th:first-child,
   tbody td:first-child,
   tfoot td:first-child {

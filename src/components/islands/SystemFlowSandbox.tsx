@@ -129,7 +129,7 @@ export default function SystemFlowSandbox() {
           trackEvent("sandbox_interacted", { sandbox: "payment_flow" });
         }
       }}
-      className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-30 p-4 sm:p-5"
+      className="not-prose my-8 border border-skin-line bg-skin-card bg-opacity-30 p-4 text-skin-base sm:p-5"
     >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-skin-line pb-3">
         <div>
