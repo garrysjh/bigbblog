@@ -13,9 +13,11 @@ My background spans full-stack engineering in capital markets IT and commercial 
 
 This site is my notebook for engineering decisions, architecture trade-offs, and things I've learned the hard way:
 
-- **Applied AI & Agentic Workflows in Organizations:** Practical lessons from deploying internal MCP servers, lightweight evals, and AI tools that non-technical teams actually adopt without bypassing security.
-- **Fintech & Enterprise Systems:** Payment workflows, merchant integrations, internal data/risk platforms, and modernizing legacy pipelines.
-- **Software Engineering & Tooling:** Web architecture, API integrations, Kubernetes/Docker workflows, and hands-on notes from building side projects.
+- **Applied AI & Agentic Workflows:** Designing internal MCP servers on Kubernetes, integrating LLMs into legacy enterprise stacks, and building lightweight evals that teams actually adopt.
+- **Fintech & Financial Systems:** How payment gateways, authorization/capture, webhooks, idempotency, and merchant settlement work under the hood.
+- **Software Engineering & Systems:** Web architecture, headless commerce, API integrations, Kubernetes/Docker workflows, and hands-on notes from building projects.
+
+See sanitized production architecture write-ups in [Case Studies](/case-studies/) or public builds in [Projects](/projects/).
 
 ---
 
@@ -27,12 +29,11 @@ This site is my notebook for engineering decisions, architecture trade-offs, and
 
 ---
 
-## How We Can Work Together
+## Get in Touch
 
-I take on select freelance builds and technical advisory work across web applications (including custom headless Shopify storefronts), API integrations, and internal AI/workflow automation.
-
-If you want to talk about an engineering role, a project, or something I wrote, reach out directly:
+I'm open to conversations around **Solutions Architecture, Forward Deployed Engineering, Applied AI, and code-heavy Technical Account Management / Partner Engineering** roles—as well as select **freelance builds and technical advisory** across web applications, API integrations, and internal AI workflow automation.
 
 - **Email:** [garrysjh@gmail.com](mailto:garrysjh@gmail.com)
+- **Resume / CV:** Available on request — [request via email](mailto:garrysjh@gmail.com?subject=Resume%20Request)
 - **LinkedIn:** [linkedin.com/in/garryshi](https://www.linkedin.com/in/garryshi/)
 - **GitHub:** [github.com/garrysjh](https://github.com/garrysjh)

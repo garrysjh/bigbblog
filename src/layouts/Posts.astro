@@ -5,7 +5,8 @@ import Main from "@layouts/Main.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import Pagination from "@components/Pagination.astro";
-import Card from "@components/Card";
+import PostsFilter from "@components/PostsFilter";
+import { getReadingTime } from "@utils/getReadingTime";
 import { SITE } from "@config";
 
 export interface Props {
@@ -15,18 +16,18 @@ export interface Props {
 }
 
 const { currentPage, totalPages, paginatedPosts } = Astro.props;
+
+const items = paginatedPosts.map(({ slug, data, body }) => ({
+  slug,
+  data,
+  readingTime: getReadingTime(body),
+}));
 ---
 
 <Layout title={`Posts | ${SITE.title}`}>
   <Header activeNav="posts" />
   <Main pageTitle="Posts" pageDesc="All the articles I've posted.">
-    <ul>
-      {
-        paginatedPosts.map(({ data, slug }) => (
-          <Card href={`/posts/${slug}/`} frontmatter={data} />
-        ))
-      }
-    </ul>
+    <PostsFilter client:load items={items} />
   </Main>
 
   <Pagination

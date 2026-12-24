@@ -7,6 +7,7 @@ import Datetime from "@components/Datetime";
 import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "@utils/slugify";
 import ShareLinks from "@components/ShareLinks.astro";
+import { getReadingTime } from "@utils/getReadingTime";
 import { SITE } from "@config";
 
 export interface Props {
@@ -35,6 +36,7 @@ const {
 } = post.data;
 
 const { Content } = await post.render();
+const readingTime = getReadingTime(post.body);
 
 const ogImageUrl = typeof ogImage === "string" ? ogImage : ogImage?.src;
 const ogUrl = new URL(
@@ -75,12 +77,10 @@ const layoutProps = {
   </div>
   <main id="main-content">
     <h1 transition:name={slugifyStr(title)} class="post-title">{title}</h1>
-    <Datetime
-      pubDatetime={pubDatetime}
-      modDatetime={modDatetime}
-      size="lg"
-      className="my-2"
-    />
+    <div class="my-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <Datetime pubDatetime={pubDatetime} modDatetime={modDatetime} size="lg" />
+      <span class="font-mono text-sm opacity-75">{readingTime}</span>
+    </div>
     <article id="article" role="article" class="prose mx-auto mt-8 max-w-3xl">
       <Content />
     </article>

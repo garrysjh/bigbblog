@@ -6,9 +6,15 @@ export interface Props {
   href?: string;
   frontmatter: CollectionEntry<"blog">["data"];
   secHeading?: boolean;
+  readingTime?: string;
 }
 
-export default function Card({ href, frontmatter, secHeading = true }: Props) {
+export default function Card({
+  href,
+  frontmatter,
+  secHeading = true,
+  readingTime,
+}: Props) {
   const { title, pubDatetime, modDatetime, description } = frontmatter;
 
   const headerProps = {
@@ -29,7 +35,12 @@ export default function Card({ href, frontmatter, secHeading = true }: Props) {
           <h3 {...headerProps}>{title}</h3>
         )}
       </a>
-      <Datetime pubDatetime={pubDatetime} modDatetime={modDatetime} />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Datetime pubDatetime={pubDatetime} modDatetime={modDatetime} />
+        {readingTime && (
+          <span className="font-mono text-xs opacity-70">{readingTime}</span>
+        )}
+      </div>
       <p className="mt-1 opacity-90">{description}</p>
     </li>
   );

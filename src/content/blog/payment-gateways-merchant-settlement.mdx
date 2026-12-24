@@ -1,0 +1,60 @@
+---
+author: Garry Shi
+pubDatetime: 2026-12-22T09:00:00Z
+title: How Payment Gateways & Merchant Settlement Work Under the Hood
+slug: payment-gateways-merchant-settlement
+featured: true
+draft: false
+tags:
+  - Fintech
+  - Architecture
+  - payments
+description: A practical walkthrough of authorization, capture, webhooks, idempotency, FX/MDR fees, and T+N reconciliation in merchant payment systems.
+---
+
+import SystemFlowSandbox from "@components/islands/SystemFlowSandbox";
+import SettlementFeeCalculator from "@components/islands/SettlementFeeCalculator";
+
+When a customer clicks "Pay" and sees a green checkmark two seconds later, no money has actually landed in the merchant's bank account. Between that checkout click and the eventual bank deposit sits a chain of synchronous holds, asynchronous webhooks, idempotent ledger writes, and multi-day clearing batches.
+
+Understanding where those stages split—and where they fail—is essential whether you are integrating a payment gateway as an engineer or scoping merchant payment flows as a solutions architect.
+
+## The Five Stages of a Card Payment
+
+Click through each stage below to inspect the payload schema, common failure mode, and retry strategy.
+
+<SystemFlowSandbox client:visible />
+
+### 1. Authorization vs. Capture
+
+**Authorization** checks with the issuing bank (via the gateway and card network) that the card is valid, passes fraud/3DS checks, and has enough balance—then places a temporary hold.
+
+**Capture** tells the acquirer to actually include that transaction in the next clearing batch. Digital goods usually use automatic capture (auth and capture together). Physical retail, hospitality, and marketplaces often separate them so they can void or partially capture if an item is out of stock.
+
+### 2. Why Webhooks Are the Source of Truth
+
+A user's browser can crash, lose mobile signal, or close the tab right after authenticating 3DS. If your backend only marks an order paid on the frontend redirect callback, you will end up with charged customers whose orders look unpaid.
+
+Always treat signed server-to-server **webhooks** (`payment_intent.succeeded`, `charge.refunded`, `charge.dispute.created`) as the source of truth:
+
+- Verify the HMAC signature against the raw request body and reject stale timestamps.
+- Acknowledge with HTTP `200` quickly (typically under 3 seconds) and push heavy fulfillment work onto an async queue.
+- Assume **at-least-once** and **out-of-order** delivery: store `event_id` in a unique database column so duplicate webhooks become harmless no-ops.
+
+### 3. Idempotency and Double-Entry Ledgers
+
+Networks time out at the worst possible moment—right after the gateway commits a charge, before the HTTP response reaches your server. Passing a deterministic `idempotency_key` (scoped to the order and operation) lets your backend safely retry without double-charging the customer.
+
+On the accounting side, record every state change in an immutable double-entry ledger inside the same database transaction as the order update. When finance asks why Tuesday's payout is short by S$42.80, an append-only ledger tells you immediately whether it was a refund, a dispute hold, or an FX adjustment.
+
+## Fees, FX Spreads, and T+N Settlement
+
+Merchants rarely receive the gross checkout amount. Acquirers net out Merchant Discount Rate (MDR), fixed per-transaction fees, cross-border FX spreads, refunds, and chargebacks before wiring a single batch payout on a `T+1` to `T+3` schedule.
+
+Use the estimator below to see how rail choice and cross-border FX spreads change effective take-rate and monthly processing costs.
+
+<SettlementFeeCalculator client:visible />
+
+## Nightly Reconciliation
+
+The last mile of any payment integration is **three-way reconciliation**: comparing (1) your internal order/ledger records, (2) the gateway's settlement payout report, and (3) the actual bank statement deposit. Automating that check nightly—and alerting ops on any non-zero variance—catches silent webhook drops, timezone cutoff mismatches, and unexpected chargebacks before month-end close.

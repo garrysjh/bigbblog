@@ -165,13 +165,13 @@ However, some observable elements that they didn't like were observed as follows
 
 for which to fix these problems, we had three main goals: **Improve Clarity of our screens, Simplify Screens by reducing components and creating some form of Design Consistency**
 
-To do so, we decided to utilize a _Design System_, with 3 main keywords to define our design system. We focused on a simple yet appealing design, with visual indicaters to subtly highlight touchpoints during the ordering process for clarity.
+To do so, we decided to utilize a _Design System_, with 3 main keywords to define our design system. We focused on a simple yet appealing design, with visual indicators to subtly highlight touchpoints during the ordering process for clarity.
 
 ![Design System Example](@assets/images/reimagining-koi/designsystem.png)
 
 <p style="text-align: center;"><em>Example of elements in our Design System</em></p>
 
-After adopting this design system, and going through rounds of discussion and collaboration, we finally came up with our second iteration and final prototype. This prototype utilized elements of our design system such as defined typecales, having numbers in a larger font size of 48 with heavier font weights, headers to indicate main functions of pages, selectable components having slight protruding effects, etc.
+After adopting this design system, and going through rounds of discussion and collaboration, we finally came up with our second iteration and final prototype. This prototype utilized elements of our design system such as defined type scales, having numbers in a larger font size of 48 with heavier font weights, headers to indicate main functions of pages, selectable components having slight protruding effects, etc.
 
 This prototype can be found in the link [here](https://www.figma.com/proto/5VYRg1OdmzuIKvDK8x01Fy/no-more-koi?node-id=318-562&p=f&t=nGxtXmALAaTrS4Nd-0&scaling=scale-down&content-scaling=fixed&page-id=245%3A62&starting-point-node-id=316%3A543).
 
@@ -185,6 +185,6 @@ The prototype also has some of the screens as follows:
 
 ![Final Prototype 2 Toppings](@assets/images/reimagining-koi/proto2toppings.png)
 
-Ultimately, given the scope and time of the project, we could've went through more iterations of testing to get more feedback about the current state of our prototype, but these are the main getaways and finalized iterations of **_Reimagining the KOI Self Ordering Experience_** for the group _Garry and Friends_. This module was a culmination of NTU's DV2008 module.
+## Takeaways
 
-Thank you for reading!
+Even within a constrained timeline, pairing quantitative survey data (85 respondents) with observed usability testing surfaced concrete friction points—hidden "no topping" states, deep category nesting, and destructive back navigation—that a purely visual redesign would have missed. Standardizing components into a small design system cut modifier errors across our second prototype iteration while keeping the ordering flow predictable for both first-time and repeat customers.
