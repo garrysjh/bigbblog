@@ -285,6 +285,15 @@ Once visual and technical views share one canonical schema, the loop can work in
 
 ## Where else this pattern shows up
 
-The spreadsheet flowchart and outlet roster are simple starting points, but the same pattern shows up anywhere humans organize information visually and agents need structure: multi-panel dashboards where side-by-side columns compile into nested JSON, finance approval matrices turned into deterministic lookup APIs, or workflow spec recorders that convert UI clicks into replayable specs.
+Spreadsheets are an easy place to start because every cell already has `(row, col)` coordinates. The same problem shows up across almost every visual asset teams rely on that wasn't built for software to parse:
 
-Before adding another page of layout instructions to a system prompt, check whether a 60-line compiler and a basic data structure can turn that sheet into a real API instead.
+| Visual Asset                                | Why Naive Text/Image Extraction Fails                                                                            | Compilation Strategy & Target Structure                                                                                                                                                                |
+| :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Slide decks** (Google Slides, PowerPoint) | Flattening slide text mixes titles, callout boxes, timelines, and speaker notes into one unordered blob.         | Read element bounding boxes (`x, y, width, height`) via the Slides API or `python-pptx`, group nearby shapes, and compile into a **hierarchical JSON tree** with speaker notes separated.              |
+| **Whiteboard photos & scanned forms**       | Standard OCR reads line-by-line left-to-right, dropping hand-drawn arrows, circled numbers, and checkbox states. | Run a vision/layout extraction pass **once at ingest time** into a validated **Mermaid graph or strict JSON schema** for human sign-off, instead of asking an agent to re-read the photo on every run. |
+| **Multi-column PDFs & policy manuals**      | Two-column text interleaves unrelated sentences, and tables split across page breaks lose their headers.         | Use layout-aware parsing to emit **section-indexed JSON + typed row arrays** (`section_path`, `page`, `rows`) behind a structured lookup endpoint.                                                     |
+| **Figma, FigJam & Miro boards**             | Exporting a board as PNG hides the underlying structure behind pixels.                                           | Query the Figma/Miro REST API directly: frames, sticky notes, and connectors already carry parent-child IDs and endpoints, which map cleanly into a **directed graph or state list**.                  |
+
+The common thread across all of them is moving the messy interpretation out of the agent's runtime loop. Instead of making an LLM re-parse a slide deck, a photo, or a spreadsheet on every request, you compile the visual layout once into a clean data structure and let the agent query a deterministic API.
+
+Before adding another page of layout instructions to a system prompt, check whether a small compiler and a basic data structure can turn that asset into a real API instead.
