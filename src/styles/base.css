@@ -5,20 +5,20 @@
 @layer base {
   :root,
   html[data-theme="light"] {
-    --color-fill: 250, 248, 242;
-    --color-text-base: 23, 28, 36;
-    --color-accent: 15, 76, 129;
-    --color-card: 236, 233, 224;
-    --color-card-muted: 215, 211, 200;
-    --color-border: 222, 218, 208;
+    --color-fill: 252, 251, 247;
+    --color-text-base: 26, 26, 26;
+    --color-accent: 15, 43, 72;
+    --color-card: 242, 240, 233;
+    --color-card-muted: 226, 223, 214;
+    --color-border: 218, 214, 204;
   }
   html[data-theme="dark"] {
-    --color-fill: 19, 24, 34;
-    --color-text-base: 232, 236, 242;
-    --color-accent: 255, 138, 61;
-    --color-card: 34, 43, 62;
-    --color-card-muted: 52, 65, 92;
-    --color-border: 48, 60, 84;
+    --color-fill: 20, 20, 19;
+    --color-text-base: 235, 232, 224;
+    --color-accent: 138, 180, 216;
+    --color-card: 30, 30, 28;
+    --color-card-muted: 44, 44, 41;
+    --color-border: 46, 46, 43;
   }
   #sun-svg,
   html[data-theme="dark"] #moon-svg {
@@ -29,7 +29,7 @@
     display: block;
   }
   body {
-    @apply flex min-h-[100svh] flex-col bg-skin-fill font-sans text-skin-base antialiased
+    @apply flex min-h-[100svh] flex-col bg-skin-fill font-serif text-[17px] leading-[1.7] text-skin-base antialiased
     selection:bg-skin-accent selection:bg-opacity-70 selection:text-skin-inverted;
   }
   section,
@@ -49,24 +49,23 @@
     sm:scale-110;
   }
   .prose {
-    @apply prose-headings:!mb-3 prose-headings:!text-skin-base 
-    prose-h3:italic prose-p:!text-skin-base 
-    prose-a:!text-skin-base prose-a:!decoration-dashed prose-a:underline-offset-8
-    hover:prose-a:text-skin-accent prose-blockquote:!border-l-skin-accent
+    @apply text-[17px] leading-[1.75] prose-headings:!mb-3 prose-headings:font-serif prose-headings:tracking-tight prose-headings:!text-skin-base
+    prose-h3:italic prose-p:!text-skin-base
+    prose-a:!text-skin-accent prose-a:underline prose-a:decoration-1 prose-a:underline-offset-4
+    hover:prose-a:opacity-75 prose-blockquote:!border-l-skin-accent
     prose-blockquote:border-opacity-50 prose-blockquote:opacity-80
     prose-figcaption:!text-skin-base prose-figcaption:opacity-70
     prose-strong:!text-skin-base
 
-    
-    prose-code:rounded prose-code:bg-skin-card prose-code:font-mono prose-code:text-[0.875em]
+    prose-code:rounded prose-code:bg-skin-card prose-code:font-mono prose-code:text-[0.82em]
     prose-code:bg-opacity-75 prose-code:px-1.5 prose-code:py-0.5
     prose-code:before:!content-none prose-code:after:!content-none
-    prose-ol:!text-skin-base 
+    prose-ol:!text-skin-base
     prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent
     prose-table:text-skin-base prose-th:border
-    prose-th:border-skin-line prose-td:border 
-    prose-td:border-skin-line prose-img:!my-2 
-    prose-img:mx-auto prose-img:border-2 
+    prose-th:border-skin-line prose-td:border
+    prose-td:border-skin-line prose-img:!my-4
+    prose-img:mx-auto prose-img:border
     prose-img:border-skin-line prose-hr:!border-skin-line;
   }
   .prose a {

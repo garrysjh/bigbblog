@@ -28,8 +28,6 @@ const {
   description,
   role,
   organization,
-  category,
-  status,
   year,
   impact,
   stack,
@@ -66,25 +64,21 @@ const { Content } = await project.render();
   </div>
 
   <main id="main-content" class="mx-auto w-full max-w-3xl px-4 pb-12">
-    <header class="mb-8 border-b border-dashed border-skin-line pb-6">
-      <div
-        class="mb-2 flex flex-wrap items-center gap-2 font-mono text-xs opacity-75"
-      >
-        <span class="rounded bg-skin-card px-2 py-0.5 uppercase tracking-wider">
-          {category}
-        </span>
-        <span class="rounded bg-skin-card px-2 py-0.5 uppercase tracking-wider">
-          {status}
-        </span>
-        <span>{year}</span>
+    <header class="mb-8 border-b border-skin-line pb-6">
+      <div class="mb-2 font-mono text-xs opacity-70">
+        {year}
       </div>
 
-      <h1 class="text-2xl font-bold text-skin-accent sm:text-3xl">{title}</h1>
+      <h1
+        class="text-2xl font-bold tracking-tight text-skin-accent sm:text-3xl"
+      >
+        {title}
+      </h1>
 
       {
         (role || organization) && (
-          <p class="mt-2 font-mono text-sm opacity-80">
-            {[role, organization].filter(Boolean).join(" · ")}
+          <p class="mt-2 font-mono text-xs opacity-75">
+            {[role, organization].filter(Boolean).join(" — ")}
           </p>
         )
       }
@@ -93,24 +87,17 @@ const { Content } = await project.render();
 
       {
         impact && (
-          <div class="mt-4 rounded border-l-4 border-skin-accent bg-skin-card bg-opacity-50 px-4 py-3 text-sm font-medium">
-            <span class="font-mono text-xs uppercase tracking-wider opacity-75">
-              Impact:{" "}
-            </span>
+          <p class="mt-4 border-l-2 border-skin-accent pl-3 text-[15px] opacity-90">
             {impact}
-          </div>
+          </p>
         )
       }
 
       {
         stack.length > 0 && (
-          <ul class="mt-4 flex flex-wrap gap-2">
-            {stack.map(tech => (
-              <li class="rounded bg-skin-card px-2.5 py-1 font-mono text-xs">
-                {tech}
-              </li>
-            ))}
-          </ul>
+          <div class="mt-4 font-mono text-xs opacity-75">
+            Stack: {stack.join(", ")}
+          </div>
         )
       }
 

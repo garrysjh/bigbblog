@@ -54,7 +54,7 @@ module.exports = {
         transparent: "transparent",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        serif: ["Source Serif 4", "Georgia", "Cambria", "Times New Roman", "serif"],
         mono: ["IBM Plex Mono", "monospace"],
       },
 

@@ -14,111 +14,100 @@ const projects = (
 
 <Layout
   title={`Projects | ${SITE.title}`}
-  description={`Production architecture case studies, client deliveries, and engineering builds by ${SITE.author}.`}
+  description={`Engineering builds, interactive sandboxes, and architecture case studies by ${SITE.author}.`}
 >
   <Header activeNav="projects" />
   <Main
     pageTitle="Projects"
-    pageDesc="Production systems, client deliveries, and engineering case studies — covering architecture decisions, trade-offs, and measurable impact."
+    pageDesc="Selected engineering builds and case studies — each with an interactive sandbox, architecture decisions, and my responsibilities."
   >
-    <ul class="space-y-6">
+    <ul class="divide-y divide-skin-line border-t border-skin-line">
       {
         projects.map(({ slug, data }) => (
-          <li class="overflow-hidden rounded border border-skin-line transition-colors hover:border-skin-accent">
-            <div class="p-5">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <a
-                  href={`/projects/${slug}/`}
-                  class="text-lg font-semibold text-skin-accent decoration-dashed underline-offset-4 hover:underline"
-                >
-                  <h2>{data.title}</h2>
-                </a>
-                <div class="flex items-center gap-2 font-mono text-xs opacity-75">
-                  <span class="rounded bg-skin-card px-2 py-0.5 uppercase tracking-wider">
-                    {data.category}
-                  </span>
-                  <span>{data.year}</span>
-                </div>
+          <li class="py-8 first:pt-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <a
+                href={`/projects/${slug}/`}
+                class="text-xl font-semibold text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
+              >
+                <h2>{data.title}</h2>
+              </a>
+              <span class="font-mono text-xs opacity-70">{data.year}</span>
+            </div>
+
+            {(data.role || data.organization) && (
+              <div class="mt-1 font-mono text-xs opacity-70">
+                {[data.role, data.organization].filter(Boolean).join(" — ")}
               </div>
+            )}
 
-              {(data.role || data.organization) && (
-                <div class="mt-1 font-mono text-xs opacity-75">
-                  {[data.role, data.organization].filter(Boolean).join(" · ")}
-                </div>
-              )}
+            {data.coverImage && (
+              <a
+                href={`/projects/${slug}/`}
+                class="mt-4 block overflow-hidden border border-skin-line"
+              >
+                <Image
+                  src={data.coverImage}
+                  alt={data.coverAlt ?? data.title}
+                  width={800}
+                  class="max-h-56 w-full object-cover object-top"
+                />
+              </a>
+            )}
 
-              {data.coverImage && (
-                <a
-                  href={`/projects/${slug}/`}
-                  class="mt-4 block overflow-hidden rounded border border-skin-line"
-                >
-                  <Image
-                    src={data.coverImage}
-                    alt={data.coverAlt ?? data.title}
-                    width={800}
-                    class="max-h-56 w-full object-cover object-top transition-transform duration-300 hover:scale-[1.01]"
-                  />
-                </a>
-              )}
+            <p class="!mb-3 !mt-3 !not-italic leading-relaxed opacity-90">
+              {data.description}
+            </p>
 
-              <p class="!mb-3 !mt-3 !not-italic text-sm leading-relaxed opacity-90">
-                {data.description}
+            {data.impact && (
+              <p class="!mb-3 !mt-0 !not-italic border-l-2 border-skin-accent pl-3 text-[15px] opacity-90">
+                {data.impact}
               </p>
+            )}
 
-              {data.impact && (
-                <p class="!mb-4 !mt-0 !not-italic border-l-2 border-skin-accent pl-3 text-sm font-medium">
-                  {data.impact}
-                </p>
-              )}
-
-              {data.stack.length > 0 && (
-                <ul class="mb-4 flex flex-wrap gap-2">
-                  {data.stack.map(tech => (
-                    <li class="rounded bg-skin-card px-2 py-0.5 font-mono text-xs opacity-85">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div class="flex flex-wrap gap-4 font-mono text-sm">
-                <a
-                  href={`/projects/${slug}/`}
-                  class="text-skin-accent underline decoration-dashed underline-offset-4 hover:opacity-80"
-                >
-                  {data.demo
-                    ? "Interactive Demo & Details →"
-                    : "Architecture & Details →"}
-                </a>
-                {data.liveUrl && (
-                  <a
-                    href={data.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="underline decoration-dashed underline-offset-4 hover:text-skin-accent"
-                  >
-                    Live ↗
-                  </a>
-                )}
-                {data.repoUrl && (
-                  <a
-                    href={data.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="underline decoration-dashed underline-offset-4 hover:text-skin-accent"
-                  >
-                    Source ↗
-                  </a>
-                )}
-                {data.writeupSlug && (
-                  <a
-                    href={`/posts/${data.writeupSlug}/`}
-                    class="underline decoration-dashed underline-offset-4 hover:text-skin-accent"
-                  >
-                    Essay →
-                  </a>
-                )}
+            {data.stack.length > 0 && (
+              <div class="mb-4 font-mono text-xs opacity-70">
+                {data.stack.join(", ")}
               </div>
+            )}
+
+            <div class="flex flex-wrap gap-5 font-mono text-xs">
+              <a
+                href={`/projects/${slug}/`}
+                class="text-skin-accent underline decoration-1 underline-offset-4 hover:opacity-75"
+              >
+                {data.demo
+                  ? "Open interactive demo & write-up"
+                  : "Read architecture details"}
+              </a>
+              {data.liveUrl && (
+                <a
+                  href={data.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
+                >
+                  Live site
+                </a>
+              )}
+              {data.repoUrl && (
+                <a
+                  href={data.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
+                >
+                  GitHub
+                </a>
+              )}
+              {data.writeupSlug && (
+                <a
+                  href={`/posts/${data.writeupSlug}/`}
+                  class="underline decoration-1 underline-offset-4 hover:text-skin-accent"
+                >
+                  Companion essay
+                </a>
+              )}
             </div>
           </li>
         ))
