@@ -1,21 +1,22 @@
 ---
 author: Garry Shi
-pubDatetime: 2026-12-20T09:00:00Z
-title: Designing Internal MCP Servers for Enterprise Workflows
+pubDatetime: 2026-01-22T09:00:00Z
+title: Notes on Designing Internal MCP Servers for Team Workflows
 slug: designing-internal-mcp-servers
 featured: false
 draft: false
 tags:
   - Applied AI
   - Architecture
+  - learning
   - mcp
   - kubernetes
-description: Tool schemas, permission boundaries, deterministic fallbacks, and latency trade-offs when running internal MCP servers for non-technical teams.
+description: What I've been learning about tool schemas, permission boundaries, deterministic fallbacks, and latency trade-offs when exploring internal MCP servers.
 ---
 
-Most Model Context Protocol (MCP) tutorials assume a single developer running a local stdio server with a personal API key in `.env`. Once you try to serve dozens of non-technical operations or commercial staff inside an organization, almost every assumption from that local setup breaks.
+Most Model Context Protocol (MCP) tutorials start with a single developer running a local stdio server with a personal API key in `.env`. As I've been digging into how MCP actually holds up once you move beyond solo prototypes to shared internal tools for non-technical staff, a few patterns keep coming up.
 
-Here are the architectural decisions that mattered most when deploying internal MCP servers (such as Google Workspace and Ads integrations built with FastMCP on Kubernetes) so teams could use them safely every day.
+These are my working notes on the design trade-offs I've been learning around internal MCP servers (like Python FastMCP services deployed on Kubernetes).
 
 ## 1. Design Coarse-Grained Tool Schemas
 
@@ -49,4 +50,4 @@ Every sequential tool call adds both LLM inference time and downstream network l
 2. **Cache slowly changing metadata** (account IDs, workspace schemas, lookup tables) in memory with a short TTL.
 3. **Cap payload size** at the server boundary—trimming unused fields before returning JSON often shaves seconds off the next model turn.
 
-Good internal MCP design looks less like prompt engineering and more like API design: small surface area, strict contracts, real auth boundaries, and predictable failure handling.
+The biggest takeaway for me so far is that good internal MCP design looks much more like careful API design than prompt engineering: small surface area, strict contracts, real auth boundaries, and predictable failure handling.

@@ -1,23 +1,24 @@
 ---
 author: Garry Shi
-pubDatetime: 2026-12-22T09:00:00Z
-title: How Payment Gateways & Merchant Settlement Work Under the Hood
+pubDatetime: 2026-01-08T09:00:00Z
+title: Learning How Payment Gateways & Merchant Settlement Work Under the Hood
 slug: payment-gateways-merchant-settlement
 featured: true
 draft: false
 tags:
   - Fintech
   - Architecture
+  - learning
   - payments
-description: A practical walkthrough of authorization, capture, webhooks, idempotency, FX/MDR fees, and T+N reconciliation in merchant payment systems.
+description: My working notes on authorization, capture, webhooks, idempotency, FX/MDR fees, and T+N reconciliation in merchant payment systems.
 ---
 
 import SystemFlowSandbox from "@components/islands/SystemFlowSandbox";
 import SettlementFeeCalculator from "@components/islands/SettlementFeeCalculator";
 
-When a customer clicks "Pay" and sees a green checkmark two seconds later, no money has actually landed in the merchant's bank account. Between that checkout click and the eventual bank deposit sits a chain of synchronous holds, asynchronous webhooks, idempotent ledger writes, and multi-day clearing batches.
+When a customer clicks "Pay" and sees a green checkmark two seconds later, no money has actually landed in the merchant's bank account. Studying how payment rails work behind the scenes—from synchronous card holds to asynchronous webhooks, idempotent ledger writes, and multi-day clearing batches—changed how I think about checkout flows.
 
-Understanding where those stages split—and where they fail—is essential whether you are integrating a payment gateway as an engineer or scoping merchant payment flows as a solutions architect.
+I put these notes together to map out where each stage splits and where integrations tend to fail, along with two small interactive widgets to make the mechanics easier to trace.
 
 ## The Five Stages of a Card Payment
 

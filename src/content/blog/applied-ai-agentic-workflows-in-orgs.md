@@ -1,7 +1,7 @@
 ---
 author: Garry Shi
-pubDatetime: 2026-12-24T10:00:00Z
-title: Practical Lessons from Shipping Applied AI and Agentic Workflows Inside Organizations
+pubDatetime: 2026-01-30T09:00:00Z
+title: What I'm Learning About Shipping Applied AI and Agentic Workflows in Organizations
 slug: applied-ai-agentic-workflows-in-orgs
 featured: true
 draft: false
@@ -9,17 +9,18 @@ tags:
   - ai
   - agents
   - mcp
+  - learning
   - software
   - engineering
 
-description: What actually makes internal AI tools, MCP servers, and agentic workflows stick inside a real company—beyond picking a better model.
+description: Early lessons from building internal AI tools, MCP servers, and agentic workflows that real teams actually adopt.
 ---
 
-Most demos of AI agents look effortless on Twitter. You wire an LLM to three tools, run a clean prompt against a toy dataset, and watch it complete a multi-step task in ten seconds.
+Most demos of AI agents look effortless online: wire an LLM to three tools, run a clean prompt against a small dataset, and watch it complete a multi-step task in ten seconds.
 
-Deploying internal AI workflows inside an actual organization is a very different problem. Over the past year of building internal MCP servers, support-triage tools, and operational agents for non-technical teams, almost none of the hard problems were about which frontier model to pick. They were about auth, where people already work, and what happens when an agent is 90% right on live operational data.
+As I've been building and experimenting with internal AI tools—MCP servers, support-triage helpers, and operational agents for non-technical teams—I've realized that the hardest problems rarely come down to which frontier model you pick. They usually come down to auth, where people already work, and what happens when an agent is 90% right on live operational data.
 
-Here are five patterns that made the difference between tools people abandoned after a week and tools that stuck.
+Here are five lessons I've picked up so far on what separates internal tools people abandon after a week from ones that stick.
 
 ## 1. Centralize MCP Servers Instead of Shipping Local Scripts
 

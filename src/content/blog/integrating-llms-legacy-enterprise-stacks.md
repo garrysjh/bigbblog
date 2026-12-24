@@ -1,7 +1,7 @@
 ---
 author: Garry Shi
-pubDatetime: 2026-12-23T09:00:00Z
-title: Integrating LLMs into Legacy Enterprise Stacks
+pubDatetime: 2025-12-18T09:00:00Z
+title: What I Learned Integrating LLMs into Legacy Enterprise Stacks
 slug: integrating-llms-legacy-enterprise-stacks
 featured: false
 draft: false
@@ -9,13 +9,14 @@ tags:
   - Applied AI
   - Architecture
   - Fintech
+  - learning
   - java
-description: Practical patterns for adding LLM workflows to Java/Spring Boot enterprise systems without breaking SLAs, audit trails, or deterministic business logic.
+description: Lessons from adding LLM workflows to Java/Spring Boot enterprise systems without breaking SLAs, audit trails, or deterministic business logic.
 ---
 
-Greenfield AI apps are easy to architect: pick Python or TypeScript, wire up an SDK, stream tokens to a React frontend, and ship. Most enterprise systems look nothing like that. They are 10-year-old Java Servlets, JSP views, Spring Boot services, Sybase or Oracle databases, and batch jobs orchestrated by Control-M—serving hundreds of internal analysts every day under strict audit requirements.
+Greenfield AI apps are easy to sketch out: pick Python or TypeScript, wire up an SDK, stream tokens to a React frontend, and ship. Most enterprise environments I've worked in look nothing like that. They are mature Java Servlets, JSP views, Spring Boot services, Sybase or Oracle databases, and batch jobs orchestrated by Control-M serving internal analysts under strict audit requirements.
 
-When you integrate an LLM into that kind of stack (for example, helping risk analysts triage daily counterparty risk breaches), the goal isn't to rewrite the core system. It's to isolate probabilistic model behavior behind boring, reliable enterprise boundaries.
+Working on bringing an LLM workflow into that kind of stack taught me that the real work isn't rewriting the core system—it's isolating probabilistic model behavior behind boring, predictable service boundaries. Here are the four lessons that stood out most to me.
 
 ## 1. Put the LLM Behind an Internal Service Boundary
 
