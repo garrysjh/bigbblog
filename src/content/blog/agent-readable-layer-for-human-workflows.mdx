@@ -1,60 +1,100 @@
 ---
 author: Garry Shi
 pubDatetime: 2026-12-24T14:00:00Z
-title: "One Artifact, Two Interfaces: Giving AI Agents an API Over Human Flowcharts"
+title: "One Artifact, Two Interfaces: Using Data Structures to Turn Visual Sheets and Flowcharts into Agent APIs"
 slug: agent-readable-layer-for-human-workflows
 featured: true
-draft: true
+draft: false
 tags:
   - Applied AI
   - Architecture
   - Agents
+  - Data Structures
   - Apps Script
   - Workflows
-description: How putting a lightweight compiler and API layer between human-readable assets (like Google Sheets flowcharts) and AI agents turns messy SOPs into reliable, testable workflows.
+description: What I've been learning about reverse-engineering how humans visually read spreadsheets, tables, and flowcharts, and compiling them into linked lists, directed graphs, keyed maps, and agent APIs.
 ---
 
 import FlowchartCompilerDemo from "@components/islands/FlowchartCompilerDemo";
+import TableCompilerDemo from "@components/islands/TableCompilerDemo";
 
-Most internal knowledge inside a company lives in formats built for human eyes: Google Sheets flowcharts, Slide decks, Notion tables, and Figma boards. When you try to wire an AI agent into those workflows, the first instinct is usually to export the file as text, paste it into a system prompt, and hope the model follows the rules.
+Most organizations already have their real operating logic documented, just not in a format software can read. Support playbooks, pricing grids, onboarding checklists, and approval matrices usually live in Google Sheets, slide decks, Notion pages, or Figma boards built for human eyes.
 
-I ran into this directly at work while setting up an AI Customer Support agent. The agent needed to follow an existing decision flowchart that operations originally built to train L1 BPO and CS agents. The entire playbook lived in a Google Sheet, laid out visually as block-to-block cells connected by unicode arrows (`↓`, `←`, `→`) and color-coded backgrounds to distinguish automated steps from L2 escalations.
+When teams try to wire an AI agent into those assets, the default move is to export the file as CSV or plain text, paste it into a system prompt, and hope the model follows along. In practice, that breaks almost immediately, and not just on flowcharts.
 
-A human agent can scan that sheet in ten seconds and know whether to refund an order or escalate it. An LLM handed the raw CSV export sees scattered text, dozens of empty commas, and floating `YES` / `NO` cells with no reliable way to tell which arrow points where.
+People rarely design spreadsheets like normalized database tables. They arrange them around what looks clean visually: side-by-side left and right columns separated by a blank spacer column (for example, "Standard Tier" in columns A–C and "Enterprise Tier" in columns E–G) that don't read sequentially row-by-row, stacked sub-tables with merged section banners and footnotes tucked off to the right, or block-and-arrow flowcharts laid out on a 2D grid with unicode arrows (`↓`, `←`, `→`) and color-coded cells.
+
+A human scans those visual cues in ten seconds and knows which cells belong together. Dump that sheet sequentially to CSV for an LLM, and unrelated left/right columns collide on the same line while floating `YES` / `NO` labels lose their arrows.
+
+What I've been learning is that wiring agents into real-world docs starts with identifying how a human reader is meant to interact with the UI, then compiling that visual grammar into the right data structure.
 
 ## Why forcing one side to switch fails
 
-When teams hit this wall, they usually pick one of two bad options:
+When teams hit this gap between visual docs and AI agents, they usually pick one of two fragile options:
 
-1. **Force operations to maintain a machine format.** Move the flowchart into YAML, JSON, or Mermaid inside a Git repo. Operations teams hate editing text syntax, stop updating it after two weeks, and the agent ends up running on a stale policy while the real rules migrate back into a private spreadsheet.
-2. **Force the agent to read the human format at runtime.** Feed screenshots into a vision model or dump raw spreadsheet ranges into the prompt. Even strong models occasionally misread a branch, skip a policy threshold, or hallucinate a transition when a sheet grows past a dozen blocks.
+1. **Force non-technical teams to maintain a technical format.** Move the playbook or pricing rules into YAML, JSON, or Mermaid inside a Git repo. Operations teams dislike editing raw syntax, stop updating it within weeks, and the agent ends up running on stale rules while the real process drifts back into a spreadsheet.
+2. **Force the agent to interpret the visual format at runtime.** Feed screenshots into a vision model or dump raw spreadsheet ranges into the prompt. Even strong models misread side-by-side columns, skip a threshold, or hallucinate a branch once a sheet grows past a dozen blocks.
 
-Humans reason well spatially and visually. Agents and parsers work best on explicit graphs with strict contracts. Tools that force you to pick one lose.
+Humans read spatially, while agents need explicit structure, so forcing either side into the other's format usually breaks.
 
-The better pattern is **one artifact with two interfaces**: keep the visual view where humans already work, and put a thin, deterministic compilation layer in front of it that exposes a clean machine-readable API (JSON state machine or Mermaid graph) for the agent.
+The cleaner pattern is **one artifact with two interfaces**: keep the visual layout where humans already work, and put a thin compilation layer in front of it that translates the UI into standard data structures and serves it over an API.
 
-## Interactive demo: Sheet blocks synced with an agent graph
+## Reading the UI before choosing the data structure
 
-Here is what the expanded L1 Customer Support flowchart looks like inside Google Sheets (`Sample Flowchart`), with color-coded blocks and spatial arrows:
+Before writing any parser or prompt, ask how a human actually reads the sheet: where do their eyes start, what visual cues group related fields (blank spacer columns, borders, merged headers, background fills), and does the flow move top-to-bottom, left-to-right, or by lookup coordinates?
 
-![Expanded L1 Customer Support flowchart inside Google Sheets](/assets/sample-flowchart-sheet.png)
+Once you map that visual grammar, almost every human-readable asset compiles cleanly into a foundational computer science structure:
 
-Below is the interactive version of that same graph. Edit any block on the left (for example, change `$50` to `$200` on `N8`) or edit/add nodes in the Mermaid syntax on the right. Both views stay in sync, and the simulated `$180` refund trace at the top dynamically re-routes based on your edit.
+| Human Visual Format                               | How a Reader Interacts With It                                    | Compiled Technical Structure                                                    |
+| :------------------------------------------------ | :---------------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| Sequential SOP or checklist                       | Scans top-to-bottom one step at a time                            | **Linked list** (`step -> next`)                                                |
+| Branching flowchart (`↓`, `←`, `→`)               | Follows arrows and `YES` / `NO` forks                             | **Directed graph / adjacency list** (`node -> [{ when, target }]`)              |
+| Side-by-side left/right panels or key-value cards | Compares independent blocks visually (non-sequential across rows) | **Keyed hash map / nested JSON object** (split by visual region before parsing) |
+| Pricing tiers, SLAs, or approval matrices         | Cross-references a row header against a column header             | **2D lookup table / decision matrix** (`rules[tier][metric]`)                   |
+
+Serializing the compiled structure into **Mermaid** gives engineers a readable, diffable text view for graphs and flows; serializing it into **JSON** gives an AI agent a deterministic contract it can query or traverse without guessing.
+
+Once the visual asset compiles into a real data structure, you also get deterministic validation for free, such as reachability checks to catch orphaned boxes or branch completeness checks confirming every decision node has both a `YES` and `NO` path.
+
+## Demo 1: Flowchart blocks synced with a directed graph
+
+Take a typical Customer Support refund and ticket-triage flowchart built in Google Sheets with color-coded blocks and unicode arrows (`↓`, `←`, `→`). You can view the raw sheet in the `flowchart sample` tab of this [Sample Flowchart & Table workbook](https://docs.google.com/spreadsheets/d/1zZN1WBlughps_TvzglZnAPhTQF0eopM2FxQma_7o2RY/edit):
+
+![Example Customer Support flowchart inside Google Sheets](/assets/sample-flowchart-sheet.png)
+
+Below is an interactive two-way version of that same graph. Edit any block on the left (for example, change `$50` to `$200` on `N8`) or edit/add nodes in the Mermaid syntax on the right. Both views stay synced with the underlying adjacency list, the compiled JSON API payload, and the validation checks, and the simulated `$180` refund trace at the top dynamically re-routes based on your edit.
 
 <FlowchartCompilerDemo client:visible />
 
+## Demo 2: Visual tables with implicit grouping and side-by-side panels
+
+Flowcharts are obvious graphs, but everyday operational tables break AI agents in subtler ways. Look at the `table sample` tab in the same [sample Google Sheet](https://docs.google.com/spreadsheets/d/1zZN1WBlughps_TvzglZnAPhTQF0eopM2FxQma_7o2RY/edit):
+
+![Example visual outlet roster table inside Google Sheets](/assets/sample-table-sheet.png)
+
+A human operations lead reads this in seconds: four retail outlets, each with a manager, staff list, operating hours, region, and two holiday footnotes at the bottom. Three normal visual habits make this spreadsheet hostile to naive CSV exports and LLMs:
+
+1. **Implicit parent grouping:** `Outlet 1` appears only in `A1`. Cells `A2:A5` are intentionally left blank because the human eye groups `Staff | Jack` and `Hours | 10am - 9pm` visually under `Outlet 1`.
+2. **Non-sequential side-by-side panels:** `Outlet 3` and `Outlet 4` sit to the right in columns `E:G`, separated by a blank spacer column `D`. Reading row-by-row merges `Outlet 1` and `Outlet 3` onto the exact same CSV line (`Outlet 1,Manager,Daniel,,Outlet 3,Manager,Priya`).
+3. **Unanchored footnotes:** `*Note: Outlet 3 closes at 8pm on PH` sits at the bottom with no foreign key linking it to `Outlet 3`.
+
+Switch between **Visual Grid** and **Raw CSV** in the interactive demo below, test the three agent queries at the top, or edit any cell (for example, change Outlet 1's hours in `C4` to `10am - 10pm`) to watch the region-splitting + forward-fill compiler update the keyed JSON live:
+
+<TableCompilerDemo client:visible />
+
 ## Starting simple: Google Apps Script as a compiler and API
 
-You do not need a custom web platform to test this pattern. If your team's SOPs already live in Google Sheets, **Google Apps Script** gives you a zero-infrastructure compiler and HTTP endpoint in about 60 lines of JavaScript.
+You don't need a heavy platform to put a machine-readable layer over an existing spreadsheet. **Google Apps Script** lets you build a zero-infrastructure compiler and HTTP endpoint in about 60 lines of JavaScript.
 
-Instead of letting the agent read raw cells, an Apps Script function reads both the cell values (`getDisplayValues()`) and the visual formatting (`getBackgrounds()`), walks the spatial arrows to build an adjacency list, and serves the compiled graph over a `doGet()` web app endpoint:
+Instead of letting an agent scrape raw cells, the script inspects both cell values (`getDisplayValues()`) and visual formatting (`getBackgrounds()`), interprets the layout grammar (walking spatial arrows for a flowchart, or splitting regions on blank spacer columns for side-by-side tables), and exposes the compiled structure via `doGet()`:
 
 ```javascript
 const ARROW_CHARS = new Set(["↓", "←", "→", "↙", "↘", "↙   ↘"]);
 const BRANCH_LABELS = new Set(["YES", "NO"]);
 
 function compileFlowchart() {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Sheet1");
+  const sheet =
+    SpreadsheetApp.getActiveSpreadsheet().getSheetByName("flowchart sample");
   const range = sheet.getDataRange();
   const values = range.getDisplayValues();
   const colors = range.getBackgrounds();
@@ -62,7 +102,7 @@ function compileFlowchart() {
   const nodes = [];
   const coordToId = {};
 
-  // 1. Identify instruction, decision, and escalation blocks
+  // 1. Extract nodes from non-arrow cells and infer role from formatting
   for (let r = 0; r < values.length; r++) {
     for (let c = 0; c < values[r].length; c++) {
       const text = values[r][c].trim();
@@ -97,14 +137,13 @@ function compileFlowchart() {
     }
   }
 
-  // 2. Walk downward / branching arrows from each node to resolve edges
+  // 2. Walk spatial arrows to build a linked list / adjacency list
   for (const node of nodes) {
     const below = values[node.row + 1]?.[node.col]?.trim() || "";
     if (below === "↓") {
       const targetId = coordToId[`${node.row + 2},${node.col}`];
       if (targetId) node.next.push({ target: targetId });
     } else if (below.includes("↙") && below.includes("↘")) {
-      // Scan left for YES branch and right for NO branch
       for (let dc = -1; dc >= -5; dc--) {
         const label = values[node.row + 1]?.[node.col + dc]
           ?.trim()
@@ -136,7 +175,7 @@ function compileFlowchart() {
   };
 }
 
-// Expose as a read-only JSON endpoint for the AI agent
+// Expose the compiled graph as a read-only JSON endpoint
 function doGet() {
   const payload = JSON.stringify(compileFlowchart());
   return ContentService.createTextOutput(payload).setMimeType(
@@ -145,47 +184,41 @@ function doGet() {
 }
 ```
 
-Deploy that script as a web app (restricted to your workspace or gated behind a shared secret header), and your Customer Support agent now fetches a clean, deterministic JSON graph instead of scraping a spreadsheet.
+Deploy that script as a web app (restricted to your workspace or gated behind a secret header), and any AI agent can fetch a clean, deterministic graph instead of parsing raw cells.
 
-> **Production hardening note:** The snippet above assumes fixed two-row spacing (`r + 2` / `r + 3`) and exact hex codes (`#fef3c7`) for clarity. In production sheets where ops staff insert blank rows or pick slightly different shades of yellow, replace the fixed offsets with a short `while` loop that walks consecutive arrow cells until hitting the next text block, and match cell roles against a dedicated 4-cell legend row instead of hardcoded hex strings.
+> **Production hardening note:** The snippet above assumes fixed two-row spacing (`r + 2` / `r + 3`) and exact hex codes (`#fef3c7`) for clarity. In production sheets where editors insert blank rows or pick slightly different shades of yellow, replace the fixed offsets with a short `while` loop that walks consecutive arrow cells until hitting the next text block, and match cell roles against a dedicated 4-cell legend row instead of hardcoded hex strings. For side-by-side column tables, split the grid into bounding boxes using blank separator columns or `getMergedRanges()` before reading each region into a keyed object.
 
-## What an agent can do once the flowchart is structured
+## What an agent can do once the structure is explicit
 
-Look at what happens when the flowchart expands beyond a simple three-box sketch into a real L1 Customer Support workflow:
+With the example support flowchart compiled into a directed graph, an agent follows strict boundaries instead of improvising:
 
-1. **Intake and classification (`F1 -> F5`):** The agent receives an email, extracts the order ID and customer intent, and hits the first decision node: does this email contain a refund request?
-2. **Policy checks (`C8 -> C10 -> B13`):** On the `YES` branch, the agent calls an internal order lookup tool, checks whether the purchase is within the 30-day window, and checks whether the refund amount is at or below \$50.
-3. **Bounded autonomy (`A16` vs `C16`):** If the order is eligible and under \$50, the agent calls `billing.issue_refund()`, emails confirmation, and logs an audit record. If the amount exceeds \$50, the graph explicitly routes the agent to draft an L2 approval ticket and notify the customer of a 24-hour review window. The agent never guesses whether it has authority to refund \$500.
-4. **Ineligible and non-refund routing (`D13`, `I8 -> H13 / J13`):** Out-of-window requests check VIP tier before either escalating to L2 or offering store credit. Non-refund emails split into self-serve actions (live tracking lookup, password reset links) versus complex tickets assigned to the L2 human queue with a 4-hour SLA acknowledgment and an attached email summary.
+1. **Linear intake (`F1 -> F5`):** Follow the initial linked-list spine: receive an email, extract the order ID and intent, and arrive at the first decision node (refund request or not).
+2. **Policy checks (`C8 -> C10 -> B13`):** On the `YES` edge, call an order lookup tool, verify the 30-day window, and check whether the refund amount is at or below \$50.
+3. **Bounded autonomy (`A16` vs `C16`):** If eligible and under \$50, invoke `billing.issue_refund()`, send confirmation, and log an audit entry. Above \$50, the graph explicitly routes to an L2 approval ticket and a 24-hour review notice. The agent never guesses whether it has authority to refund \$500.
+4. **Fallback routing (`D13`, `I8 -> H13 / J13`):** Out-of-window requests branch on VIP status (escalate vs. store credit). Non-refund requests split into self-serve tools (live tracking, password reset) versus human L2 triage with an attached summary.
 
-Every step maps cleanly to either an LLM judgment (classifying intent, drafting a polite reply) or a deterministic tool call (order lookup, billing refund, CRM check, Zendesk assignment).
+Each node maps cleanly to either an LLM judgment (classifying intent, drafting a reply) or a deterministic tool call (order lookup, billing refund, ticket assignment).
 
 ## Four benefits of an agent-readable API layer
 
-Putting a compilation and API layer between human assets and AI agents pays off in four concrete ways:
-
 ### 1. Zero workflow disruption for non-technical teams
 
-Operations leads and BPO trainers keep editing the Google Sheet they already own. When policy changes (for example, raising the auto-refund threshold from \$50 to \$75), they update one cell in the spreadsheet. The next API fetch compiles the new threshold automatically with no engineering ticket or prompt rewrite.
+Operations teams keep editing the spreadsheets or visual tables they already own. Raising an auto-refund threshold from \$50 to \$75 means editing one cell. The next API fetch compiles the updated structure automatically with no engineering ticket or prompt rewrite.
 
-### 2. Compile-time validation catches broken SOPs
+### 2. Compile-time validation catches broken docs
 
-Human-maintained flowcharts are full of silent bugs: a decision diamond with a `YES` arrow and no `NO` path, an orphaned box left behind after a policy update, or a terminal step that never specifies whether to close the ticket. A compiler can validate the graph before the agent ever sees it and flag broken cells directly in the sheet.
+Human-maintained sheets accumulate silent bugs, like a decision node with a `YES` arrow and no `NO` path, or a side-by-side comparison column missing a required field. Running structural validation at compile time flags broken cells before an agent ever hits them.
 
 ### 3. Diffable, testable agent behavior
 
-Because the compiled output is structured JSON (or Mermaid text), you can store snapshots, diff policy changes over time, and run automated regression tests against the graph. Before deploying a policy change, you can replay 50 historical support emails through the new graph and verify that no high-value refunds slip into the auto-approve path.
+Because the compiled output is structured JSON (or Mermaid text), you can version snapshots, diff policy changes over time, and run automated regression tests against the compiled structure, replaying historical tickets to confirm high-value refunds still route to L2 before any policy change ships.
 
-### 4. A path to bidirectional workflows
+### 4. Bidirectional workflows
 
-Today, the flow is mostly one-way: human edits the visual asset, compiler updates the machine graph. Once both views share a canonical schema, the loop can close in the other direction. When an agent encounters a recurring edge case in production (say, partial refunds on bundled items), it can propose a new branch in structured text that renders back into the visual diagram for an ops manager to approve or reject.
+Once visual and technical views share one canonical schema, the loop can work in both directions. Humans edit the visual layout and the structure updates; when an agent encounters a recurring edge case in production, it can propose a new branch or row in structured text that renders back into the visual view for human sign-off.
 
-## Beyond Customer Support flowcharts
+## Beyond flowcharts
 
-The Google Sheet refund flow is a simple starting point, but the same architecture shows up across almost every enterprise agent project:
+The spreadsheet flowchart and outlet roster are simple starting points, but the same pattern shows up anywhere humans organize information visually and agents need structure: multi-panel dashboards where side-by-side columns compile into nested JSON, finance approval matrices turned into deterministic lookup APIs, or workflow spec recorders that convert UI clicks into replayable specs.
 
-- **Merchant onboarding and KYC checklists** maintained in Notion or spreadsheets, compiled into state machines for verification agents.
-- **Approval chains and procurement matrices** where finance edits a visual table and an internal MCP server enforces the exact routing rules.
-- **UI and workflow spec recorders** where a human clicks through a legacy admin portal visually and the system emits a structured, replayable spec underneath.
-
-Whenever you find yourself pasting a messy human document into a prompt and praying the model interprets the layout right, pause and ask whether you actually need a better prompt or a 60-line compiler. Most of the time, the API layer is cheaper to build, easier to test, and far less likely to break on a Friday afternoon.
+Before adding another page of layout instructions to a system prompt, check whether a 60-line compiler and a basic data structure can turn that sheet into a real API instead.
