@@ -8,6 +8,8 @@ interface GraphNode {
   cell: string;
   label: string;
   kind: NodeKind;
+  x: number;
+  y: number;
   tool?: string;
 }
 
@@ -21,137 +23,118 @@ interface SimulationScenario {
   id: string;
   title: string;
   email: string;
-  refundAmount?: number;
   isRefund: boolean;
+  withinWindow?: boolean;
+  refundAmount?: number;
 }
+
+const NODE_W = 132;
+const NODE_H = 42;
 
 const INITIAL_NODES: GraphNode[] = [
   {
     id: "N1",
     cell: "F1",
-    label: "Agent receives Email",
+    label: "Email Received",
     kind: "trigger",
+    x: 240,
+    y: 30,
     tool: "gmail.on_message",
   },
   {
     id: "N2",
-    cell: "F3",
-    label: "Check content of email",
-    kind: "action",
-    tool: "llm.extract_intent_and_order",
+    cell: "F5",
+    label: "Refund request?",
+    kind: "decision",
+    x: 240,
+    y: 108,
   },
   {
     id: "N3",
-    cell: "F5",
-    label: "Contains request for refund?",
-    kind: "decision",
-  },
-  {
-    id: "N4",
-    cell: "C8",
-    label: "Lookup Order ID & purchase date",
-    kind: "action",
-    tool: "orders.get_by_id",
-  },
-  {
-    id: "N5",
-    cell: "I8",
-    label: "Classify non-refund intent",
-    kind: "action",
-    tool: "llm.classify_ticket",
-  },
-  {
-    id: "N6",
     cell: "C10",
-    label: "Order within 30-day window?",
+    label: "Within 30 days?",
     kind: "decision",
-  },
-  {
-    id: "N7",
-    cell: "I10",
-    label: "Order Status or Login Help?",
-    kind: "decision",
+    x: 145,
+    y: 196,
   },
   {
     id: "N8",
-    cell: "B13",
-    label: "Refund amount <= $50?",
-    kind: "decision",
+    cell: "H13",
+    label: "Tracking / L2 Triage",
+    kind: "action",
+    x: 375,
+    y: 196,
+    tool: "support.route_non_refund",
   },
   {
-    id: "N9",
+    id: "N4",
+    cell: "B13",
+    label: "Amount <= $50?",
+    kind: "decision",
+    x: 92,
+    y: 288,
+  },
+  {
+    id: "N7",
     cell: "D13",
-    label: "Offer store credit or VIP L2 escalation",
+    label: "Store Credit / VIP",
     kind: "escalate",
+    x: 268,
+    y: 288,
     tool: "crm.check_vip_and_route",
   },
   {
-    id: "N10",
+    id: "N5",
     cell: "A16",
-    label: "Auto-issue refund via Billing API",
+    label: "Auto-Refund API",
     kind: "action",
+    x: 92,
+    y: 378,
     tool: "billing.issue_refund",
   },
   {
-    id: "N11",
+    id: "N6",
     cell: "C16",
-    label: "Draft refund ticket for L2 approval",
+    label: "Escalate to L2",
     kind: "escalate",
+    x: 268,
+    y: 378,
     tool: "zendesk.escalate_l2",
-  },
-  {
-    id: "N12",
-    cell: "H13",
-    label: "Send tracking or password reset link",
-    kind: "action",
-    tool: "support.send_self_serve",
-  },
-  {
-    id: "N13",
-    cell: "J13",
-    label: "Route to L2 Human Queue (4h SLA)",
-    kind: "escalate",
-    tool: "zendesk.assign_l2",
   },
 ];
 
 const INITIAL_EDGES: GraphEdge[] = [
   { from: "N1", to: "N2" },
-  { from: "N2", to: "N3" },
+  { from: "N2", to: "N3", condition: "YES" },
+  { from: "N2", to: "N8", condition: "NO" },
   { from: "N3", to: "N4", condition: "YES" },
-  { from: "N3", to: "N5", condition: "NO" },
-  { from: "N4", to: "N6" },
-  { from: "N5", to: "N7" },
-  { from: "N6", to: "N8", condition: "YES" },
-  { from: "N6", to: "N9", condition: "NO" },
-  { from: "N8", to: "N10", condition: "YES" },
-  { from: "N8", to: "N11", condition: "NO" },
-  { from: "N7", to: "N12", condition: "YES" },
-  { from: "N7", to: "N13", condition: "NO" },
+  { from: "N3", to: "N7", condition: "NO" },
+  { from: "N4", to: "N5", condition: "YES" },
+  { from: "N4", to: "N6", condition: "NO" },
 ];
 
 const SCENARIOS: SimulationScenario[] = [
   {
-    id: "auto-refund",
-    title: "Refund $35 (Day 10)",
-    email:
-      '"Hi, I bought order #4821 ten days ago for $35 and it arrived damaged. Can I get a refund?"',
-    isRefund: true,
-    refundAmount: 35,
-  },
-  {
-    id: "high-value-refund",
+    id: "high-value",
     title: "Refund $180 (Day 5)",
     email:
-      '"Please refund order #5109 ($180). Purchased last Friday, wrong size."',
+      '"Please refund order #5109 ($180). Purchased 5 days ago, wrong size."',
     isRefund: true,
+    withinWindow: true,
     refundAmount: 180,
   },
   {
-    id: "order-status",
-    title: "Shipping Status",
-    email:
-      '"Hey, where is my package for order #9921? Tracking has not updated."',
+    id: "low-value",
+    title: "Refund $35 (Day 10)",
+    email: '"Hi, order #4821 ($35) arrived damaged. Can I get a refund?"',
+    isRefund: true,
+    withinWindow: true,
+    refundAmount: 35,
+  },
+  {
+    id: "non-refund",
+    title: "Order Status",
+    email: '"Where is my package for order #9921? Tracking has not updated."',
     isRefund: false,
   },
 ];
@@ -188,7 +171,6 @@ function parseMermaidUpdates(
   }
 
   const parsedEdges: GraphEdge[] = [];
-  const seenNodeIds = new Set<string>();
   const lines = text
     .split(/\r?\n/)
     .map(l => l.trim())
@@ -207,30 +189,15 @@ function parseMermaidUpdates(
         to: eMatch[3],
         condition: eMatch[2]?.trim(),
       });
-      seenNodeIds.add(eMatch[1]);
-      seenNodeIds.add(eMatch[3]);
       continue;
     }
     const nMatch = line.match(nodeRegex);
     if (nMatch) {
       const id = nMatch[1];
-      seenNodeIds.add(id);
       const existing = nodeMap.get(id);
-      const label = nMatch[2] ?? nMatch[3] ?? nMatch[4] ?? id;
-      const kind: NodeKind = nMatch[2]
-        ? "trigger"
-        : nMatch[3]
-          ? "decision"
-          : existing?.kind === "escalate"
-            ? "escalate"
-            : "action";
-      nodeMap.set(id, {
-        id,
-        cell: existing?.cell ?? "NEW",
-        label,
-        kind,
-        tool: existing?.tool,
-      });
+      if (!existing) continue;
+      const label = nMatch[2] ?? nMatch[3] ?? nMatch[4] ?? existing.label;
+      nodeMap.set(id, { ...existing, label });
     }
   }
 
@@ -238,94 +205,21 @@ function parseMermaidUpdates(
     return {
       nodes: prevNodes,
       edges: INITIAL_EDGES,
-      error: "Keep at least one edge (e.g. N1 --> N2) to render the graph.",
+      error: "Keep at least one edge (e.g. N1 --> N2) to render arrows.",
     };
   }
 
-  // Ensure any node referenced only in an edge still exists
-  for (const id of seenNodeIds) {
-    if (!nodeMap.has(id)) {
-      nodeMap.set(id, { id, cell: "NEW", label: id, kind: "action" });
-    }
-  }
-
   return {
-    nodes: Array.from(nodeMap.values()).filter(n => seenNodeIds.has(n.id)),
+    nodes: Array.from(nodeMap.values()),
     edges: parsedEdges,
     error: null,
   };
 }
 
-function buildTopologicalRows(
-  nodes: GraphNode[],
-  edges: GraphEdge[]
-): { label: string; nodeIds: string[] }[] {
-  if (nodes.length === 0) return [];
-  const depth = new Map<string, number>();
-  const entryId = nodes[0].id;
-  depth.set(entryId, 0);
-  const queue = [entryId];
-
-  while (queue.length > 0) {
-    const curr = queue.shift()!;
-    const d = depth.get(curr) ?? 0;
-    for (const edge of edges.filter(e => e.from === curr)) {
-      if (!depth.has(edge.to)) {
-        depth.set(edge.to, d + 1);
-        queue.push(edge.to);
-      }
-    }
-  }
-
-  const byDepth = new Map<number, string[]>();
-  const orphans: string[] = [];
-
-  for (const n of nodes) {
-    const d = depth.get(n.id);
-    if (d === undefined) {
-      orphans.push(n.id);
-    } else {
-      const bucket = byDepth.get(d) ?? [];
-      bucket.push(n.id);
-      byDepth.set(d, bucket);
-    }
-  }
-
-  const stageNames = [
-    "Step 1 · Trigger",
-    "Step 2 · Intake",
-    "Step 3 · Primary Split",
-    "Step 4 · Lookup & Classify",
-    "Step 5 · Policy Check",
-    "Step 6 · Threshold & Routing",
-    "Step 7 · Execution",
-  ];
-
-  const rows = Array.from(byDepth.entries())
-    .sort((a, b) => a[0] - b[0])
-    .map(([d, ids]) => ({
-      label: stageNames[d] ?? `Step ${d + 1}`,
-      nodeIds: ids,
-    }));
-
-  if (orphans.length > 0) {
-    rows.push({ label: "Unconnected / Added Nodes", nodeIds: orphans });
-  }
-
-  return rows;
-}
-
-const KIND_BADGE: Record<NodeKind, string> = {
-  trigger: "TRIGGER",
-  action: "ACTION",
-  decision: "DECISION",
-  escalate: "ESCALATE",
-};
-
 export default function FlowchartCompilerDemo() {
   const [nodes, setNodes] = useState<GraphNode[]>(INITIAL_NODES);
   const [edges, setEdges] = useState<GraphEdge[]>(INITIAL_EDGES);
-  const [selectedId, setSelectedId] = useState<string>("N8");
+  const [selectedId, setSelectedId] = useState<string>("N4");
   const [rightTab, setRightTab] = useState<"mermaid" | "json" | "checks">(
     "mermaid"
   );
@@ -333,57 +227,55 @@ export default function FlowchartCompilerDemo() {
     serializeMermaid(INITIAL_NODES, INITIAL_EDGES)
   );
   const [parseError, setParseError] = useState<string | null>(null);
-  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(
-    "high-value-refund"
-  );
+  const [activeScenarioId, setActiveScenarioId] =
+    useState<string>("high-value");
   const tracked = useRef(false);
 
   const selectedNode = nodes.find(n => n.id === selectedId) ?? nodes[0];
-  const activeScenario = SCENARIOS.find(s => s.id === activeScenarioId) ?? null;
+  const activeScenario =
+    SCENARIOS.find(s => s.id === activeScenarioId) ?? SCENARIOS[0];
 
-  // Live-evaluate refund threshold from N8.label (Audit S3)
   const liveRefundCap = useMemo(() => {
-    const n8 = nodes.find(n => n.id === "N8");
-    const match = n8?.label.match(/\$(\d+(?:\.\d+)?)/);
+    const n4 = nodes.find(n => n.id === "N4");
+    const match = n4?.label.match(/\$(\d+(?:\.\d+)?)/);
     return match ? Number(match[1]) : 50;
   }, [nodes]);
 
   const activeTrace = useMemo(() => {
-    if (!activeScenario) return null;
     if (!activeScenario.isRefund) {
       return {
-        path: ["N1", "N2", "N3", "N5", "N7", "N12"],
+        nodes: ["N1", "N2", "N8"],
         outcome:
-          "Non-refund intent classified as Order Status. Agent fetches live tracking and closes ticket.",
+          "Non-refund path: agent routes directly to tracking / L2 triage.",
       };
     }
-    const amount = activeScenario.refundAmount ?? 0;
-    const withinCap = amount <= liveRefundCap;
-    if (withinCap) {
+    const amt = activeScenario.refundAmount ?? 0;
+    if (amt <= liveRefundCap) {
       return {
-        path: ["N1", "N2", "N3", "N4", "N6", "N8", "N10"],
-        outcome: `Within live $${liveRefundCap} cap ($${amount} <= $${liveRefundCap}). Agent calls billing.issue_refund() and replies with confirmation.`,
+        nodes: ["N1", "N2", "N3", "N4", "N5"],
+        outcome: `Within live $${liveRefundCap} cap ($${amt} <= $${liveRefundCap}) → calls billing.issue_refund().`,
       };
     }
     return {
-      path: ["N1", "N2", "N3", "N4", "N6", "N8", "N11"],
-      outcome: `Exceeds live $${liveRefundCap} autonomous cap ($${amount} > $${liveRefundCap}). Agent drafts L2 ticket via zendesk.escalate_l2 and sends 24h review notice.`,
+      nodes: ["N1", "N2", "N3", "N4", "N6"],
+      outcome: `Exceeds live $${liveRefundCap} cap ($${amt} > $${liveRefundCap}) → drafts L2 escalation ticket.`,
     };
   }, [activeScenario, liveRefundCap]);
 
-  // Dynamic BFS rows so newly added Mermaid nodes render automatically (Audit S2)
-  const dynamicRows = useMemo(
-    () => buildTopologicalRows(nodes, edges),
-    [nodes, edges]
-  );
+  const activeEdgeKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (let i = 0; i < activeTrace.nodes.length - 1; i++) {
+      set.add(`${activeTrace.nodes[i]}->${activeTrace.nodes[i + 1]}`);
+    }
+    return set;
+  }, [activeTrace]);
 
   const compiledJson = useMemo(() => {
     return JSON.stringify(
       {
         schema_version: "1.0",
-        source: "Google Sheets (Sample Flowchart!A1:J18)",
-        compiled_at: "live",
-        entry_node: nodes[0]?.id ?? "N1",
+        source: "Google Sheets ('flowchart sample')",
+        entry_node: "N1",
         nodes: nodes.map(n => ({
           id: n.id,
           cell: n.cell,
@@ -407,45 +299,29 @@ export default function FlowchartCompilerDemo() {
     const decisionNodes = nodes.filter(n => n.kind === "decision");
     const incompleteDecisions = decisionNodes.filter(d => {
       const out = edges.filter(e => e.from === d.id);
-      const conditions = new Set(out.map(e => e.condition?.toUpperCase()));
-      return !(conditions.has("YES") && conditions.has("NO"));
+      const conds = new Set(out.map(e => e.condition?.toUpperCase()));
+      return !(conds.has("YES") && conds.has("NO"));
     });
 
-    const referencedTargets = new Set(edges.map(e => e.to));
-    const entryId = nodes[0]?.id;
-    const orphanNodes = nodes.filter(
-      n => n.id !== entryId && !referencedTargets.has(n.id)
-    );
-
-    const terminalNodes = nodes.filter(
-      n => edges.filter(e => e.from === n.id).length === 0
-    );
-    const terminalsWithoutTool = terminalNodes.filter(n => !n.tool);
+    const targets = new Set(edges.map(e => e.to));
+    const orphans = nodes.filter(n => n.id !== "N1" && !targets.has(n.id));
 
     return [
       {
-        name: "All decision nodes have YES and NO branches",
+        name: "Every decision node has YES and NO edges",
         ok: incompleteDecisions.length === 0,
         detail:
           incompleteDecisions.length === 0
             ? `${decisionNodes.length} decision nodes verified.`
-            : `Missing branch on: ${incompleteDecisions.map(n => `${n.id} (${n.cell})`).join(", ")}`,
+            : `Missing branch on: ${incompleteDecisions.map(n => n.id).join(", ")}`,
       },
       {
-        name: "No unreachable / orphaned cells",
-        ok: orphanNodes.length === 0,
+        name: "No unreachable / orphaned nodes",
+        ok: orphans.length === 0,
         detail:
-          orphanNodes.length === 0
-            ? `All ${nodes.length} nodes reachable from ${entryId}.`
-            : `Unreachable: ${orphanNodes.map(n => n.id).join(", ")}`,
-      },
-      {
-        name: "Terminal steps bind to an explicit tool or escalation",
-        ok: terminalsWithoutTool.length === 0,
-        detail:
-          terminalsWithoutTool.length === 0
-            ? `${terminalNodes.length} terminal nodes mapped to deterministic tools.`
-            : `Unmapped terminals: ${terminalsWithoutTool.map(n => n.id).join(", ")}`,
+          orphans.length === 0
+            ? `All ${nodes.length} nodes reachable from N1.`
+            : `Unreachable: ${orphans.map(n => n.id).join(", ")}`,
       },
     ];
   }, [nodes, edges]);
@@ -453,15 +329,6 @@ export default function FlowchartCompilerDemo() {
   function handleNodeLabelChange(newLabel: string) {
     const updated = nodes.map(n =>
       n.id === selectedNode.id ? { ...n, label: newLabel } : n
-    );
-    setNodes(updated);
-    setMermaidText(serializeMermaid(updated, edges));
-    setParseError(null);
-  }
-
-  function handleNodeKindChange(newKind: NodeKind) {
-    const updated = nodes.map(n =>
-      n.id === selectedNode.id ? { ...n, kind: newKind } : n
     );
     setNodes(updated);
     setMermaidText(serializeMermaid(updated, edges));
@@ -483,9 +350,11 @@ export default function FlowchartCompilerDemo() {
     setEdges(INITIAL_EDGES);
     setMermaidText(serializeMermaid(INITIAL_NODES, INITIAL_EDGES));
     setParseError(null);
-    setSelectedId("N8");
-    setActiveScenarioId("high-value-refund");
+    setSelectedId("N4");
+    setActiveScenarioId("high-value");
   }
+
+  const nodeById = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
 
   return (
     <div
@@ -503,7 +372,7 @@ export default function FlowchartCompilerDemo() {
             Interactive dual-view demo · edit either side
           </div>
           <div className="font-serif text-lg font-semibold text-skin-base">
-            One Artifact, Two Interfaces: Sheet Flowchart ↔ Agent Graph
+            Visual Flowchart ↔ Synced Mermaid / JSON Graph
           </div>
         </div>
         <button
@@ -511,149 +380,237 @@ export default function FlowchartCompilerDemo() {
           onClick={handleReset}
           className="border border-skin-line px-2 py-1 font-mono text-xs text-skin-base hover:border-skin-accent"
         >
-          Reset graph
+          Reset
         </button>
       </div>
 
-      {/* Agent Simulation Bar */}
+      {/* Simulation Bar */}
       <div className="mb-4 border border-skin-line bg-skin-fill p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs font-semibold text-skin-base">
-            Simulate incoming customer email (live cap: ${liveRefundCap}):
+            Simulate email (live cap: ${liveRefundCap}):
           </span>
           <div className="flex flex-wrap gap-1.5">
-            {SCENARIOS.map(sc => {
-              const active = sc.id === activeScenarioId;
-              return (
-                <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => setActiveScenarioId(active ? null : sc.id)}
-                  className={`border px-2 py-1 font-mono text-xs transition-colors ${
-                    active
-                      ? "border-skin-accent bg-skin-accent text-skin-inverted"
-                      : "border-skin-line bg-skin-card bg-opacity-30 text-skin-base hover:border-skin-accent"
-                  }`}
-                >
-                  {sc.title}
-                </button>
-              );
-            })}
+            {SCENARIOS.map(sc => (
+              <button
+                key={sc.id}
+                type="button"
+                onClick={() => setActiveScenarioId(sc.id)}
+                className={`border px-2 py-1 font-mono text-xs transition-colors ${
+                  sc.id === activeScenarioId
+                    ? "border-skin-accent bg-skin-accent text-skin-inverted"
+                    : "border-skin-line bg-skin-card bg-opacity-30 text-skin-base hover:border-skin-accent"
+                }`}
+              >
+                {sc.title}
+              </button>
+            ))}
           </div>
         </div>
-        {activeScenario && activeTrace && (
-          <div className="space-y-1 border-t border-skin-line pt-2 text-xs">
-            <div className="italic opacity-85">{activeScenario.email}</div>
-            <div className="font-mono text-skin-accent">
-              Trace: {activeTrace.path.join(" → ")}
-            </div>
-            <div className="opacity-90">{activeTrace.outcome}</div>
+        <div className="space-y-0.5 border-t border-skin-line pt-2 text-xs">
+          <div className="italic opacity-80">{activeScenario.email}</div>
+          <div className="font-mono text-skin-accent">
+            {activeTrace.outcome}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Split Pane */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Left: Visual Human View */}
+        {/* Left: Real SVG Flowchart */}
         <div className="flex flex-col border border-skin-line bg-skin-fill p-3">
           <div className="mb-2 flex items-center justify-between border-b border-skin-line pb-2">
             <span className="font-mono text-xs font-semibold text-skin-base">
-              Human View (Sheet Blocks)
+              Visual Flowchart (click any box)
             </span>
             <span className="font-mono text-[11px] opacity-70">
-              Click a block to edit
+              Active path highlighted
             </span>
           </div>
 
-          <div className="space-y-3">
-            {dynamicRows.map(row => (
-              <div key={row.label}>
-                <div className="mb-1 font-mono text-[10px] uppercase tracking-wider opacity-60">
-                  {row.label}
-                </div>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  {row.nodeIds.map(id => {
-                    const node = nodes.find(n => n.id === id);
-                    if (!node) return null;
-                    const isSelected = node.id === selectedNode.id;
-                    const inTrace = activeTrace?.path.includes(node.id);
-                    const outgoing = edges.filter(e => e.from === node.id);
-                    return (
-                      <button
-                        key={node.id}
-                        type="button"
-                        onClick={() => setSelectedId(node.id)}
-                        className={`border p-2 text-left transition-colors ${
-                          isSelected
-                            ? "border-skin-accent bg-skin-accent bg-opacity-15"
-                            : inTrace
-                              ? "border-skin-accent bg-skin-card bg-opacity-50"
-                              : "border-skin-line bg-skin-card bg-opacity-20 hover:border-skin-accent"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1 font-mono text-[10px]">
-                          <span className="font-semibold text-skin-accent">
-                            {node.id} · {node.cell}
-                          </span>
-                          <span className="opacity-70">
-                            {KIND_BADGE[node.kind]}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 text-xs font-medium leading-snug text-skin-base">
-                          {node.label}
-                        </div>
-                        {outgoing.length > 0 && (
-                          <div className="mt-1.5 flex flex-wrap gap-1">
-                            {outgoing.map(edge => (
-                              <span
-                                key={`${edge.from}-${edge.to}-${edge.condition ?? "next"}`}
-                                className="border border-skin-line bg-skin-fill px-1 py-0.5 font-mono text-[10px] opacity-80"
-                              >
-                                {edge.condition
-                                  ? `${edge.condition} → ${edge.to}`
-                                  : `→ ${edge.to}`}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <svg
+              viewBox="0 0 465 420"
+              className="mx-auto h-auto w-full max-w-[465px] select-none"
+              role="img"
+              aria-label="Interactive customer support refund flowchart"
+            >
+              <defs>
+                <marker
+                  id="arrow-muted"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    d="M 0 1 L 10 5 L 0 9 z"
+                    className="fill-skin-base opacity-40"
+                  />
+                </marker>
+                <marker
+                  id="arrow-active"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" className="fill-skin-accent" />
+                </marker>
+              </defs>
+
+              {/* Edges with drawn arrows + YES/NO labels */}
+              {edges.map(edge => {
+                const from = nodeById.get(edge.from);
+                const to = nodeById.get(edge.to);
+                if (!from || !to) return null;
+
+                const isActive = activeEdgeKeys.has(`${edge.from}->${edge.to}`);
+                const x1 = from.x;
+                const y1 = from.y + NODE_H / 2;
+                const x2 = to.x;
+                const y2 = to.y - NODE_H / 2;
+                const midY = (y1 + y2) / 2;
+                const d =
+                  x1 === x2
+                    ? `M ${x1} ${y1} L ${x2} ${y2 - 2}`
+                    : `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2 - 2}`;
+
+                const labelX = x1 === x2 ? x1 + 18 : (x1 + x2) / 2;
+                const labelY = x1 === x2 ? midY : midY - 6;
+
+                return (
+                  <g key={`${edge.from}-${edge.to}-${edge.condition ?? ""}`}>
+                    <path
+                      d={d}
+                      fill="none"
+                      strokeWidth={isActive ? 2.2 : 1.25}
+                      className={
+                        isActive
+                          ? "stroke-skin-accent"
+                          : "stroke-skin-base opacity-35"
+                      }
+                      markerEnd={
+                        isActive ? "url(#arrow-active)" : "url(#arrow-muted)"
+                      }
+                    />
+                    {edge.condition && (
+                      <g>
+                        <rect
+                          x={labelX - 16}
+                          y={labelY - 8}
+                          width={32}
+                          height={15}
+                          rx={2}
+                          className={
+                            isActive
+                              ? "fill-skin-accent"
+                              : "fill-skin-fill stroke-skin-line"
+                          }
+                          strokeWidth={isActive ? 0 : 0.8}
+                        />
+                        <text
+                          x={labelX}
+                          y={labelY + 3}
+                          textAnchor="middle"
+                          className={`font-mono text-[9px] font-bold ${
+                            isActive
+                              ? "fill-skin-inverted"
+                              : "fill-skin-base opacity-80"
+                          }`}
+                        >
+                          {edge.condition}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Interactive SVG Nodes */}
+              {nodes.map(node => {
+                const isSelected = node.id === selectedNode.id;
+                const inTrace = activeTrace.nodes.includes(node.id);
+                const rx =
+                  node.kind === "trigger"
+                    ? 18
+                    : node.kind === "decision"
+                      ? 2
+                      : 5;
+
+                return (
+                  <g
+                    key={node.id}
+                    onClick={() => setSelectedId(node.id)}
+                    className="cursor-pointer"
+                  >
+                    <rect
+                      x={node.x - NODE_W / 2}
+                      y={node.y - NODE_H / 2}
+                      width={NODE_W}
+                      height={NODE_H}
+                      rx={rx}
+                      strokeWidth={isSelected ? 2.4 : inTrace ? 1.8 : 1}
+                      strokeDasharray={
+                        node.kind === "decision" && !isSelected
+                          ? "4 2"
+                          : undefined
+                      }
+                      className={
+                        isSelected
+                          ? "fill-skin-accent fill-opacity-15 stroke-skin-accent"
+                          : inTrace
+                            ? "fill-skin-card stroke-skin-accent"
+                            : "fill-skin-fill stroke-skin-line hover:stroke-skin-accent"
+                      }
+                    />
+                    <text
+                      x={node.x}
+                      y={node.y - 6}
+                      textAnchor="middle"
+                      className="fill-skin-accent font-mono text-[9px] font-semibold"
+                    >
+                      {node.id} · {node.cell}
+                    </text>
+                    <text
+                      x={node.x}
+                      y={node.y + 9}
+                      textAnchor="middle"
+                      className="fill-skin-base font-sans text-[11px] font-medium"
+                    >
+                      {node.label.length > 20
+                        ? `${node.label.slice(0, 19)}…`
+                        : node.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
           </div>
 
-          {/* Inline Node Editor */}
-          <div className="mt-4 border-t border-skin-line pt-3">
-            <div className="mb-1.5 font-mono text-xs font-semibold text-skin-base">
-              Editing {selectedNode.id} (Cell {selectedNode.cell}) — try
-              changing &quot;$50&quot; to &quot;$200&quot;
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <input
-                type="text"
-                value={selectedNode.label}
-                onChange={e => handleNodeLabelChange(e.target.value)}
-                aria-label="Edit selected node label"
-                className="flex-1 border border-skin-line bg-skin-fill px-2.5 py-1.5 text-xs text-skin-base focus:border-skin-accent focus:outline-none"
-              />
-              <select
-                value={selectedNode.kind}
-                onChange={e => handleNodeKindChange(e.target.value as NodeKind)}
-                aria-label="Edit selected node type"
-                className="border border-skin-line bg-skin-fill px-2 py-1.5 font-mono text-xs text-skin-base focus:border-skin-accent focus:outline-none"
-              >
-                <option value="trigger">trigger</option>
-                <option value="action">action</option>
-                <option value="decision">decision</option>
-                <option value="escalate">escalate</option>
-              </select>
-            </div>
+          {/* Minimal Inline Editor */}
+          <div className="mt-2 border-t border-skin-line pt-2.5">
+            <label className="mb-1 block font-mono text-[11px] opacity-80">
+              Edit{" "}
+              <strong className="text-skin-accent">{selectedNode.id}</strong>{" "}
+              (Cell {selectedNode.cell}) — try changing <code>$50</code> to{" "}
+              <code>$200</code>:
+            </label>
+            <input
+              type="text"
+              value={selectedNode.label}
+              onChange={e => handleNodeLabelChange(e.target.value)}
+              aria-label="Edit selected node label"
+              className="w-full border border-skin-line bg-skin-fill px-2.5 py-1.5 font-mono text-xs text-skin-base focus:border-skin-accent focus:outline-none"
+            />
           </div>
         </div>
 
-        {/* Right: Machine View */}
+        {/* Right: Synced Machine View */}
         <div className="flex flex-col border border-skin-line bg-skin-fill p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-skin-line pb-2">
             <span className="font-mono text-xs font-semibold text-skin-base">
@@ -673,7 +630,7 @@ export default function FlowchartCompilerDemo() {
                       : "border-skin-line text-skin-base hover:border-skin-accent"
                   }`}
                 >
-                  {tab === "checks" ? "Validation" : tab}
+                  {tab === "checks" ? "Checks" : tab}
                 </button>
               ))}
             </div>
@@ -694,15 +651,15 @@ export default function FlowchartCompilerDemo() {
                 </div>
               ) : (
                 <div className="mt-2 font-mono text-[11px] opacity-70">
-                  Edit any label (e.g. &quot;$50&quot; → &quot;$200&quot;) or
-                  add a new node + edge to see the left view update live.
+                  Edit any label in quotes (e.g. &quot;Amount &lt;= $200?&quot;)
+                  and watch the SVG diagram + active arrow update live.
                 </div>
               )}
             </div>
           )}
 
           {rightTab === "json" && (
-            <pre className="max-h-[370px] flex-1 overflow-auto border border-skin-line bg-skin-card bg-opacity-30 p-2.5 font-mono text-[11px] leading-relaxed text-skin-base">
+            <pre className="max-h-[380px] flex-1 overflow-auto border border-skin-line bg-skin-card bg-opacity-30 p-2.5 font-mono text-[11px] leading-relaxed text-skin-base">
               <code>{compiledJson}</code>
             </pre>
           )}
@@ -724,9 +681,9 @@ export default function FlowchartCompilerDemo() {
                 </div>
               ))}
               <p className="pt-1 text-xs opacity-75">
-                Try deleting a <code>YES</code> or <code>NO</code> edge in the
-                Mermaid tab to see compile-time validation catch the dead end
-                before an agent hits it in production.
+                Delete a <code>YES</code> or <code>NO</code> edge in the Mermaid
+                tab to see compile-time validation flag the broken branch before
+                an agent hits it.
               </p>
             </div>
           )}

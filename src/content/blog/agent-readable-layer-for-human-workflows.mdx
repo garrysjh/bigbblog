@@ -85,6 +85,7 @@ People rarely design spreadsheets like normalized database tables. They arrange 
 Standard,,,Enterprise,
 Starter,2.9%,,Custom,1.8%
 Growth,2.4%,,\*Ask finance > $5k,`}</code></pre>
+
 <div class="mt-2 font-mono text-[11px] opacity-70">
 Unrelated left/right tables collide on the same row, and the footnote parses like a pricing tier.
 </div>
@@ -131,7 +132,7 @@ Take a typical Customer Support refund and ticket-triage flowchart built in Goog
 
 ![Example Customer Support flowchart inside Google Sheets](/assets/sample-flowchart-sheet.png)
 
-Below is an interactive two-way version of that same graph. Edit any block on the left (for example, change `$50` to `$200` on `N8`) or edit/add nodes in the Mermaid syntax on the right. Both views stay synced with the underlying adjacency list, the compiled JSON API payload, and the validation checks, and the simulated `$180` refund trace at the top dynamically re-routes based on your edit.
+Below is an interactive two-way version of that same graph. Click any box on the SVG flowchart (for example, change `$50` to `$200` on `N4`) or edit the Mermaid syntax on the right. Both views stay synced with the compiled JSON API payload and validation checks, and the highlighted `$180` refund arrow flips from **Escalate to L2** to **Auto-Refund API** live.
 
 <FlowchartCompilerDemo client:visible />
 
