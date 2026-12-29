@@ -5,7 +5,7 @@ modDatetime: 2024-03-10T09:19:00Z
 title: Welcome to my webpage!
 slug: welcome
 featured: false
-draft: true
+draft: false
 tags:
   - welcome
 description: An introduction post for my blog
