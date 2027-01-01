@@ -21,7 +21,7 @@ import ExtensionVsHeadlessDiagram from "@components/ExtensionVsHeadlessDiagram.a
 import LocatorLadderDiagram from "@components/LocatorLadderDiagram.astro";
 import LowTokenLoopDiagram from "@components/LowTokenLoopDiagram.astro";
 
-If you work on a non-technical team, it's fair to ask: is there a non-technical way to use an API? Most internal and partner portals never expose one to business teams, so the answer is usually no. When we naturally picture AI as a human assistant, our first instinct is to ask it to work like one: open Chrome, look at the screen, and click through the portal the same way a person would.
+Software teams automate internal tools through APIs, which non-technical teams rarely get access to. When all you have is a web portal in Chrome, and you naturally picture AI as a human assistant, the obvious instinct is to ask it to work like one: open the browser, look at the screen, and click through the portal the way a person would.
 
 AI doesn't have to see a website the way a human does. Asking a model to stare at screenshots and decide where to click on every single run works for a demo, yet it is the slowest and most token-heavy way to repeat a weekly task. Underneath the visual page, browsers already expose structured markup and an Accessibility Tree that regular software can click reliably with zero tokens once the path is mapped out.
 
@@ -29,7 +29,7 @@ AI doesn't have to see a website the way a human does. Asking a model to stare a
 
 Think about the repetitive portal work sitting on non-technical teams every week: filling out monthly timesheets, submitting expense claims, copying customer fields from a CRM into a billing dashboard, provisioning seats in a SaaS admin console, or pulling weekly campaign reports from a partner portal with no export API.
 
-When I tried automating a weekly internal tool portal workflow (logging in, navigating to the right view, pulling campaign and merchant data, and repeating it every week), the reliable pattern was to talk and explore with AI first, compile it into a Claude for Chrome skill that did the clicking while I tested and iterated, and then optimize the proven steps with Playwright semantic locators for faster runs and far less token usage.
+When I first tried automating a weekly internal portal workflow (logging in, navigating to the right view, and pulling campaign and merchant data), I started by letting an AI browser tool click through it. It worked right away, then quickly got slow and burned tokens re-reading the exact same pages every week.
 
 ## Why Chrome extensions won non-technical click work first
 
@@ -39,11 +39,9 @@ It's easy to assume teams pick browser extensions purely because the portal has 
 
 <ExtensionVsHeadlessDiagram />
 
-Something I realized after poking around a few of these portals in Chrome DevTools is that simulating clicks isn't technically the _only_ way to talk to a web portal. Almost every modern portal already calls internal `fetch` or XHR endpoints under the hood using your session cookie. If you know how to read the network tab, you can sometimes call those endpoints directly. Most non-technical teams don't have a safe way to do that, so the rendered GUI ends up acting as their de facto API, even though frontends are never versioned like API contracts.
+## Different methods of accessing elements in a web interface
 
-## What I learned digging under the hood
-
-When I started digging into why my first browser automations were flaky and expensive, I realized AI browser agents and **Playwright**, a software engineering tool built for automated UI testing (alongside Selenium, Cypress, and Puppeteer), sit on top of the exact same plumbing: the **Chrome DevTools Protocol (CDP)**, the rendered DOM, and the **Accessibility Tree (AXTree)**.
+When I started digging into why my first browser automations were flaky and expensive, I remembered using **Playwright** and **Selenium** for UI testing as a software engineer. Looking closer, AI browser agents and those UI testing tools actually sit on top of the exact same plumbing: the **Chrome DevTools Protocol (CDP)**, the rendered DOM, and the **Accessibility Tree (AXTree)**. Playwright is the easiest default today because of built-in auto-waiting and Accessibility Tree locators (Puppeteer is lighter for Chromium-only scraping, Selenium is still common in older enterprise stacks, Cypress focuses on apps you own, and newer AI wrappers like Stagehand and `browser-use` actually run on top of Playwright).
 
 My first mental model of click automation was "remember fixed points on the screen," and that turned out to be the part that breaks fastest. After breaking a few of my own scripts, I found it helpful to separate four ways a tool targets a button or input:
 
@@ -61,29 +59,25 @@ My first mental model of click automation was "remember fixed points on the scre
 | **Playwright ARIA locator**     | High        | ~175ms         | \$0.000          | Yes                   | Yes                   | No                    |
 | **Runtime LLM vision / AXTree** | Variable    | 2–5s           | \$0.004+         | Yes                   | Yes                   | Yes                   |
 
-Each approach trades speed, reliability, and token cost differently. Fixed screen coordinates give you speed with terrible reliability. Semantic Playwright locators give you consistency and zero token cost as long as the button's role and label stay intact. Runtime LLM prediction adapts when labels shift, but it re-sends screenshots or DOM trees on every click of every run (even on step four of a daily export when nothing changed), making the workflow slower and far more token-heavy.
-
-If you're wondering why Playwright instead of another library: it's the easiest default right now thanks to built-in auto-waiting and Accessibility Tree locators. Puppeteer is lighter for Chromium-only scraping, Selenium is still common in older enterprise stacks, and Cypress focuses mainly on testing apps you own. Newer AI wrappers like Stagehand and `browser-use` actually run on top of Playwright under the hood.
-
 ## Interactive demo: drag, move, or rename the mock portal
 
 Try dragging the `Export CSV` button anywhere inside the mock portal below, editing its label to anything you like, or toggling the **Maintenance Banner** and **CSS Refactor** switches. Watch the live `PASS` / `FAIL` / `GATE` status on each strategy and the **10-run token estimate** on the right.
 
-One quick distinction between **runtime LLM vision** and **self-healing**: runtime vision re-reads the page from scratch on every click of every run, whereas self-healing runs zero-token Playwright normally and only wakes up an AI on the rare run when a button breaks, proposing a fix for you to approve before going right back to zero tokens.
+Notice the fourth button in the simulator (`Self-Heal`): unlike **runtime LLM vision**, which re-reads the page from scratch on every click of every run, self-healing runs zero-token Playwright normally and only wakes up an AI on the rare run when a button breaks, proposing a fix for you to approve before going right back to zero tokens.
 
 <ClickAutomationSandbox client:visible />
 
 ## Paying the token cost once instead of on every run
 
-The pattern that worked best for me started with talking and exploring with AI, compiling the clicks into a Claude for Chrome skill you can test and iterate on inside the browser, then optimizing the proven steps with Playwright (and targeted locator fixes when the UI shifts) for faster runs and far fewer tokens.
+The pattern that worked best for me started with talking and exploring with AI, compiling the clicks into a Claude in Chrome skill you can test and iterate on inside the browser, then optimizing the proven steps with Playwright (and targeted locator fixes when the UI shifts) for faster runs and far fewer tokens.
 
 <LowTokenLoopDiagram />
 
 ### When to keep it as a browser skill vs. optimize to Playwright
 
-One genuine advantage of leaving a workflow as a **Claude for Chrome skill** is **variance**. If a task isn't completely fixed or absolute (for example, entering slightly different hours on a timesheet each day, adjusting filters based on the week, or reusing the same skill for a slightly different goal), keeping it as an AI skill can actually be better than locking every click into rigid code.
+One genuine advantage of leaving a workflow as a **Claude in Chrome skill** is **variance**. If a task isn't completely fixed or absolute (for example, entering slightly different hours on a timesheet each day, adjusting filters based on the week, or reusing the same skill for a slightly different goal), keeping it as an AI skill can actually be better than locking every click into rigid code.
 
-| Trade-off    | Keep as Claude for Chrome skill                                          | Optimize into Playwright                                                                   |
+| Trade-off    | Keep as Claude in Chrome skill                                           | Optimize into Playwright                                                                   |
 | :----------- | :----------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
 | **Best for** | Varying inputs, flexible goals, or tasks you reuse slightly differently  | Fixed, identical steps you run every week                                                  |
 | **Pros**     | Handles variance in plain English, adapts when UI shifts, no code needed | Very fast, 0 tokens on repeat runs, consistent every time                                  |
@@ -91,22 +85,22 @@ One genuine advantage of leaving a workflow as a **Claude for Chrome skill** is 
 
 ### 1. Show the AI what you click (no code required)
 
-You don't need to start by writing selectors or running terminal recorders. The easiest way to build and iterate on a Claude for Chrome skill first, before touching Playwright, is the same way you'd show a teammate:
+You don't need to start by writing selectors or running terminal recorders. The easiest way to build and iterate on a Claude in Chrome skill first, before touching Playwright, is the same way you'd show a teammate:
 
 - **A short screen recording:** record yourself clicking through the task once so the AI sees the sequence, filters, and labels.
 - **Screenshots with plain-English notes:** drop in two or three screenshots and write out the steps ("open Partner Campaigns, pick last week, click Export CSV").
 - **Optional for developers:** if your AI tool is already connected to a live browser, or you want exact element roles on the first try, Playwright's built-in recorder (`npx playwright codegen`) can capture a starter script directly.
 
-### 2. What the skill turns that into
+### 2. Turning a proven browser skill into a Playwright script
 
-Once your browser skill works reliably, handing it plus the `click-to-playwright` skill to your AI coding tool (Claude Code, Codex, Cursor, or Antigravity) compiles those proven steps into a repeatable workflow with three built-in habits:
+Once your Claude in Chrome skill works reliably, handing it alongside the downloadable `click-to-playwright` starter kit below to an AI coding tool (Claude Code, Codex, Cursor, or Antigravity) compiles those proven steps into a repeatable workflow with three built-in habits:
 
 - **Zero-token normal runs:** it favors readable semantic locators (`getByRole`, `getByLabel`) over raw coordinates or fragile CSS paths, so day-to-day runs make zero LLM calls.
 - **Basic sanity checks:** before clicking, the script checks that you're actually on the portal (not an expired login redirect), and after clicking it waits for the download or confirmation to appear.
 - **A paused diff when the UI drifts:** if a button gets renamed and times out, the script calls an AI once to suggest a replacement label, saves the proposed change for you to review, and won't silently click a mutating button on its own.
 
 <details>
-  <summary>Optional: view the TypeScript self-healing helper (`resilientLocate`)</summary>
+  <summary>Optional: view the TypeScript self-healing helper (<code>resilientLocate</code>)</summary>
 
 ```ts
 export async function resilientLocate(
@@ -182,6 +176,6 @@ The simplest filter I've found is asking one question: **how many people are imp
 | **Customers or finance**          | Bulk customer data exports, payouts, refunds, or billing edits  | **Pause** (worth waiting for a proper IT integration) |
 | **The whole company**             | Adding or removing user access, or business-critical daily jobs | **Pause** (needs official admin automation or an API) |
 
-Ultimately, as the person executing day-to-day work, you want to automate your repetitive tasks, and waiting months for an official integration isn't always realistic. Just keep in mind that you're the one responsible when it breaks, so choose wisely.
+What I've taken away from trying both approaches is that browser skills and Playwright solve different problems. Keeping a workflow as a Claude in Chrome skill makes sense when you're still iterating or want room for variance day to day. Once the steps are fixed and repeatable, optimizing them with Playwright semantic locators (and human-reviewed diffs when a label shifts) gives you faster runs and far fewer tokens until a proper integration exists.
 
-What I've taken away from trying both approaches is that browser skills and Playwright solve different problems. Keeping a workflow as a Claude for Chrome skill makes sense when you're still iterating or want room for variance day to day. Once the steps are fixed and repeatable, optimizing them with Playwright semantic locators (and human-reviewed diffs when a label shifts) gives you faster runs and far fewer tokens until a proper integration exists.
+Ultimately, as the person executing day-to-day work, you want to automate your repetitive tasks, and waiting months for an official integration isn't always realistic. Just keep in mind that you're the one responsible when it breaks, so choose wisely.
