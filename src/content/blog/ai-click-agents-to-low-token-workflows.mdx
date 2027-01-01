@@ -165,21 +165,23 @@ There is an uncomfortable irony here for internal teams. Tighter security is oft
 Three failure modes come up often when click automation runs without basic guardrails:
 
 1. **Saved logins sitting around like spare keys.** Keeping an automated script logged in usually means saving your active browser session on your computer. If that file or shared machine ever leaks or gets uploaded by mistake, someone else can walk past the login screen as you until the session expires.
-2. **Hidden instructions inside pages you don't control.** When an AI browser tool reads text written by outsiders (a vendor note, customer email, or support ticket) inside a tab where you're logged in with admin access, misleading text on the page can trick the AI into clicking things you never intended.
+2. **Prompt injection inside pages you don't control.** When an AI browser tool reads text written by outsiders (a vendor note, customer email, or support ticket) inside a tab where you're logged in with admin access, hidden or misleading instructions on the page can trick the AI into clicking things you never intended.
 3. **Clicking the wrong row when a list shifts.** If a table re-sorts overnight or a new row appears at the top, a simple click script can end up approving the wrong payout or editing the wrong customer record without noticing anything is off.
 
 ### Where I'd recommend pausing on click automation
 
-This is the rough filter I've been using when deciding whether to keep a task as a browser automation or ask for a proper integration:
+There's a real trade-off here between **automation speed** and **shadow IT**. Routing every small workflow through IT for a proper integration adds to their workload and slows teams down, while browser click automation lets you move today.
 
-| Workflow profile                                                        | Recommended path                                                                                                |
-| :---------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| Pulling a weekly report or CSV export                                   | Usually fine for read-only work if login files stay private (worth checking if the tool already emails reports) |
-| Pre-filling a draft form (timesheets, expense claims, tickets)          | Works well when the automation fills the draft and a human still clicks Submit                                  |
-| Exporting large lists of customer personal data                         | Worth asking IT or engineering for a proper, tracked export instead                                             |
-| Approving payouts, refunds, or financial changes                        | Better handled by a proper system integration with approvals and an audit trail                                 |
-| Adding or removing user access, or running business-critical daily jobs | Worth requesting official admin automation or an API from the vendor or IT                                      |
+The simplest filter I've found is asking one question: **how many people are impacted if it fails?**
 
-When a workflow sits in those bottom rows, I've found it's usually better to skip browser click workarounds and ask for a proper integration with clear permissions.
+| Who's impacted if it fails        | Example workflow                                                | Click automation?                                     |
+| :-------------------------------- | :-------------------------------------------------------------- | :---------------------------------------------------- |
+| **Just you**                      | Pulling a weekly report or CSV for your own deck                | **Good fit** (keep login files private)               |
+| **Just you (with a review step)** | Pre-filling timesheets, expense claims, or draft tickets        | **Good fit** (let a human click Submit)               |
+| **Your team or partners**         | Updating shared campaigns or partner portals                    | **Use with care** (review changes before running)     |
+| **Customers or finance**          | Bulk customer data exports, payouts, refunds, or billing edits  | **Pause** (worth waiting for a proper IT integration) |
+| **The whole company**             | Adding or removing user access, or business-critical daily jobs | **Pause** (needs official admin automation or an API) |
+
+Ultimately, as the person executing day-to-day work, you want to automate your repetitive tasks, and waiting months for an official integration isn't always realistic. Just keep in mind that you're the one responsible when it breaks, so choose wisely.
 
 What I've taken away from trying both approaches is that browser skills and Playwright solve different problems. Keeping a workflow as a Claude for Chrome skill makes sense when you're still iterating or want room for variance day to day. Once the steps are fixed and repeatable, optimizing them with Playwright semantic locators (and human-reviewed diffs when a label shifts) gives you faster runs and far fewer tokens until a proper integration exists.
