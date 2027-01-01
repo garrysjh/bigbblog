@@ -1,0 +1,361 @@
+---
+// Two-panel theme-aware SVG diagram comparing how vision AI vs. compiled browser locators read a portal.
+---
+
+<figure
+  class="not-prose my-7 border border-skin-line bg-skin-card bg-opacity-30 p-3 sm:p-4"
+>
+  <svg
+    viewBox="0 0 720 238"
+    role="img"
+    aria-label="Comparison between vision AI re-reading portal pixels every run (~4,500 tokens per run) and compiled Playwright Accessibility Tree locators using 0 tokens on repeat runs"
+    class="h-auto w-full font-mono"
+    style="fill: none;"
+  >
+    <!-- Left panel: Human / Vision AI view -->
+    <rect
+      x="10"
+      y="10"
+      width="334"
+      height="218"
+      rx="4"
+      fill="rgb(var(--color-fill))"
+      stroke="rgb(var(--color-border))"
+      stroke-width="1.2"></rect>
+    <text
+      x="26"
+      y="34"
+      font-size="11"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      How humans &amp; vision AI see a portal
+    </text>
+    <text
+      x="26"
+      y="50"
+      font-size="9.5"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.65"
+    >
+      Re-reads pixels &amp; screenshots every single run
+    </text>
+
+    <!-- Mock pixel screen inside left panel -->
+    <rect
+      x="26"
+      y="64"
+      width="136"
+      height="84"
+      rx="3"
+      fill="rgb(var(--color-card))"
+      stroke="rgb(var(--color-border))"
+      stroke-width="1"></rect>
+    <rect
+      x="34"
+      y="72"
+      width="58"
+      height="6"
+      rx="1"
+      fill="rgb(var(--color-border))"></rect>
+    <rect
+      x="34"
+      y="86"
+      width="120"
+      height="16"
+      rx="2"
+      fill="rgb(var(--color-fill))"
+      stroke="rgb(var(--color-border))"
+      stroke-width="0.8"></rect>
+    <rect
+      x="34"
+      y="108"
+      width="120"
+      height="16"
+      rx="2"
+      fill="rgb(var(--color-fill))"
+      stroke="rgb(var(--color-border))"
+      stroke-width="0.8"></rect>
+    <rect
+      x="96"
+      y="130"
+      width="58"
+      height="13"
+      rx="2"
+      fill="rgb(var(--color-accent))"
+      opacity="0.9"></rect>
+    <text
+      x="125"
+      y="139.5"
+      font-size="7"
+      text-anchor="middle"
+      fill="rgb(var(--color-fill))"
+    >
+      Export CSV
+    </text>
+
+    <!-- Arrow to LLM box -->
+    <line
+      x1="168"
+      y1="106"
+      x2="196"
+      y2="106"
+      stroke="rgb(var(--color-accent))"
+      stroke-width="1.4"></line>
+    <polygon points="196,102 204,106 196,110" fill="rgb(var(--color-accent))"
+    ></polygon>
+
+    <!-- LLM Vision box -->
+    <rect
+      x="208"
+      y="76"
+      width="120"
+      height="60"
+      rx="3"
+      fill="rgba(225, 29, 72, 0.08)"
+      stroke="rgba(225, 29, 72, 0.55)"
+      stroke-width="1.2"></rect>
+    <text
+      x="268"
+      y="99"
+      font-size="10.5"
+      font-weight="600"
+      text-anchor="middle"
+      fill="rgb(var(--color-text-base))"
+    >
+      LLM Vision Pass
+    </text>
+    <text
+      x="268"
+      y="114"
+      font-size="8.8"
+      text-anchor="middle"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.75"
+    >
+      Runs on step 1, 2, 3...
+    </text>
+    <text
+      x="268"
+      y="127"
+      font-size="8.8"
+      text-anchor="middle"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.75"
+    >
+      even when UI unchanged
+    </text>
+
+    <!-- Bottom metric strip (left) -->
+    <rect
+      x="26"
+      y="168"
+      width="302"
+      height="44"
+      rx="3"
+      fill="rgba(225, 29, 72, 0.08)"
+      stroke="rgba(225, 29, 72, 0.4)"
+      stroke-width="1"></rect>
+    <text
+      x="40"
+      y="186"
+      font-size="9.5"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      ~4,500+ tokens / run · 2–5s per click
+    </text>
+    <text
+      x="40"
+      y="202"
+      font-size="8.8"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      Repeats the same thinking cost every week
+    </text>
+
+    <!-- Divider badge -->
+    <text
+      x="360"
+      y="122"
+      font-size="10"
+      font-weight="600"
+      text-anchor="middle"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.55"
+    >
+      vs
+    </text>
+
+    <!-- Right panel: Structured Browser / Software view -->
+    <rect
+      x="376"
+      y="10"
+      width="334"
+      height="218"
+      rx="4"
+      fill="rgb(var(--color-fill))"
+      stroke="rgb(var(--color-border))"
+      stroke-width="1.2"></rect>
+    <text
+      x="392"
+      y="34"
+      font-size="11"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      What's underneath the screen
+    </text>
+    <text
+      x="392"
+      y="50"
+      font-size="9.5"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.65"
+    >
+      Structured DOM &amp; Accessibility Tree (AXTree)
+    </text>
+
+    <!-- AXTree code box inside right panel -->
+    <rect
+      x="392"
+      y="64"
+      width="150"
+      height="84"
+      rx="3"
+      fill="rgb(var(--color-card))"
+      stroke="rgb(var(--color-border))"
+      stroke-width="1"></rect>
+    <text
+      x="402"
+      y="84"
+      font-size="8.5"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.75"
+    >
+      - region "Campaigns"
+    </text>
+    <text
+      x="402"
+      y="100"
+      font-size="8.5"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.75"
+    >
+      - table (2 rows)
+    </text>
+    <text
+      x="402"
+      y="116"
+      font-size="8.5"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.75"
+    >
+      - button "Refresh"
+    </text>
+    <rect
+      x="398"
+      y="123"
+      width="138"
+      height="16"
+      rx="2"
+      fill="rgba(16, 185, 129, 0.14)"
+      stroke="rgba(16, 185, 129, 0.55)"
+      stroke-width="0.9"></rect>
+    <text
+      x="403"
+      y="134"
+      font-size="8.5"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      - button "Export CSV"
+    </text>
+
+    <!-- Arrow to Playwright box -->
+    <line
+      x1="548"
+      y1="106"
+      x2="572"
+      y2="106"
+      stroke="rgb(var(--color-accent))"
+      stroke-width="1.4"></line>
+    <polygon points="572,102 580,106 572,110" fill="rgb(var(--color-accent))"
+    ></polygon>
+
+    <!-- Playwright Script box -->
+    <rect
+      x="584"
+      y="76"
+      width="110"
+      height="60"
+      rx="3"
+      fill="rgba(16, 185, 129, 0.1)"
+      stroke="rgba(16, 185, 129, 0.55)"
+      stroke-width="1.2"></rect>
+    <text
+      x="639"
+      y="99"
+      font-size="10.2"
+      font-weight="600"
+      text-anchor="middle"
+      fill="rgb(var(--color-text-base))"
+    >
+      Playwright
+    </text>
+    <text
+      x="639"
+      y="114"
+      font-size="8.5"
+      text-anchor="middle"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.75"
+    >
+      getByRole('button')
+    </text>
+    <text
+      x="639"
+      y="127"
+      font-size="8.5"
+      text-anchor="middle"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.75"
+    >
+      Auto-waits &amp; clicks
+    </text>
+
+    <!-- Bottom metric strip (right) -->
+    <rect
+      x="392"
+      y="168"
+      width="302"
+      height="44"
+      rx="3"
+      fill="rgba(16, 185, 129, 0.1)"
+      stroke="rgba(16, 185, 129, 0.45)"
+      stroke-width="1"></rect>
+    <text
+      x="406"
+      y="186"
+      font-size="9.5"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      0 tokens / repeat run · ~180ms per click
+    </text>
+    <text
+      x="406"
+      y="202"
+      font-size="8.8"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      Reuses the mapped structure every time
+    </text>
+  </svg>
+  <figcaption class="mt-2 text-center font-mono text-[11px] opacity-70">
+    Same browser tab, two very different inputs: pixels re-parsed every run vs.
+    structured Accessibility Tree roles reused deterministically.
+  </figcaption>
+</figure>

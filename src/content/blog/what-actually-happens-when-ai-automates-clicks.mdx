@@ -1,7 +1,7 @@
 ---
 author: Garry Shi
 pubDatetime: 2027-01-02T14:00:00Z
-title: "What Actually Happens When AI Automates Clicks"
+title: "Optimizing AI Click Workflows Without Burning Tokens"
 slug: what-actually-happens-when-ai-automates-clicks
 featured: true
 draft: false
@@ -12,16 +12,22 @@ tags:
   - Playwright
   - Automation
   - Security
-description: What I learned about what goes on under the hood when AI automates clicks, how to compile browser agent runs into Playwright to burn far fewer tokens, and where to pause on click automation.
+description: How to automate repetitive browser workflows with AI without burning tokens on every click, what Playwright does under the hood, and where click automation should pause.
 ---
 
 import ClickAutomationSandbox from "@components/islands/ClickAutomationSandbox";
+import HumanVsSoftwareDiagram from "@components/HumanVsSoftwareDiagram.astro";
+import LowTokenLoopDiagram from "@components/LowTokenLoopDiagram.astro";
 
-In my [previous post on turning spreadsheets into agent-readable APIs](/posts/agent-readable-layer-for-human-workflows/), I looked at how to help AI read visual docs that were built for human eyes. This post is Part 2: what happens when you need AI to actually click through them.
+If you work on a non-technical team, it's fair to ask: is there a non-technical way to use an API? Most internal and partner portals never expose one to business teams, so the answer is usually no. When we naturally picture AI as a human assistant, our first instinct is to ask it to work like one: open Chrome, look at the screen, and click through the portal the same way a person would.
 
-Most non-technical teams don't start automating with APIs because they rarely have access to one. Think about the work sitting inside internal or partner portals every week: filling out monthly timesheets, submitting expense claims, copying customer fields from a CRM into a billing dashboard, provisioning seats in a SaaS admin console, or pulling weekly campaign reports from a partner portal with no export API.
+AI doesn't have to see a website the way a human does. Asking a model to stare at screenshots and decide where to click on every single run works for a demo, yet it is the slowest and most token-heavy way to repeat a weekly task. Underneath the visual page, browsers already expose structured markup and an Accessibility Tree that regular software can click reliably with zero tokens once the path is mapped out.
 
-When I had to automate that kind of partner ops portal workflow (logging in, navigating to the right view, pulling campaign and merchant data, and repeating it every week), I started the way a lot of people do now: letting an AI browser tool click through it. It worked on the first run, then quickly burned tokens on every step re-reading pages that hadn't changed. Optimizing it meant paying the LLM token cost once to figure out the flow, then compiling it down to deterministic Playwright scripts so repeat runs use zero tokens.
+<HumanVsSoftwareDiagram />
+
+Think about the repetitive portal work sitting on non-technical teams every week: filling out monthly timesheets, submitting expense claims, copying customer fields from a CRM into a billing dashboard, provisioning seats in a SaaS admin console, or pulling weekly campaign reports from a partner portal with no export API.
+
+When I tried automating a weekly partner ops portal workflow (logging in, navigating to the right view, pulling campaign and merchant data, and repeating it every week), I started by letting an AI browser tool click through it. It worked on day one, then quickly burned tokens re-reading the exact same pages every single run. Getting the token cost down meant paying the AI to figure out the flow once, then letting deterministic software handle repeat runs.
 
 ## Why Chrome extensions won non-technical click work first
 
@@ -33,13 +39,13 @@ Something I realized after poking around a few of these portals in Chrome DevToo
 
 ## What I learned digging under the hood
 
-When I started digging into why my first browser automations were flaky, I realized AI browser agents and Playwright UI tests sit on top of the exact same plumbing: the **Chrome DevTools Protocol (CDP)**, the rendered DOM, and the **Accessibility Tree (AXTree)**.
+When I started digging into why my first browser automations were flaky and expensive, I realized AI browser agents and **Playwright**, a software engineering tool built for automated UI testing (alongside Selenium, Cypress, and Puppeteer), sit on top of the exact same plumbing: the **Chrome DevTools Protocol (CDP)**, the rendered DOM, and the **Accessibility Tree (AXTree)**.
 
 My first mental model of click automation was "remember fixed points on the screen," and that turned out to be the part that breaks fastest. After breaking a few of my own scripts, I found it helpful to separate four ways a tool targets a button or input:
 
-1. **Raw `(x, y)` pixel coordinates.** Recording screen coordinates works until someone opens a slightly narrower browser window, switches from a laptop to an external monitor, or the portal adds a 48px maintenance banner at the top of the page. On the next run, the script clicks empty space or the wrong table row.
+1. **Raw `(x, y)` pixel coordinates.** Recording screen coordinates works until someone opens a slightly narrower browser window, switches from a laptop to an external monitor, or the portal adds a top maintenance banner that pushes the page down. On the next run, the script clicks empty space or the wrong table row.
 2. **Brittle CSS or XPath selectors.** Paths like `div.actions > div:nth-child(2) > button.btn-export-csv` survive layout shifts, which is a real step up from pixels. They break the moment a frontend build hashes class names (`.c_9x4k2`) or wraps a button in an extra `<div>`.
-3. **Playwright semantic locators over the Accessibility Tree.** Tools like Playwright (alongside Selenium, Cypress, and Puppeteer) query what the UI _means_ to a screen reader: `page.getByRole('button', { name: 'Export CSV' })`, `getByLabel`, or `getByTestId`. Playwright also builds in **auto-waiting**, checking that the element is visible, enabled, and done animating before firing the click. That eliminates the fragile `sleep(3000)` pauses that plague macro scripts on slow single-page apps.
+3. **Playwright semantic locators over the Accessibility Tree.** Playwright queries what the UI _means_ to a screen reader: `page.getByRole('button', { name: 'Export CSV' })`, `getByLabel`, or `getByTestId`. It also builds in **auto-waiting**, checking that the element is visible, enabled, and done animating before firing the click. That eliminates the fragile `sleep(3000)` pauses that plague macro scripts on slow single-page apps.
 4. **Runtime LLM vision or DOM prediction.** Frontier browser agents re-interpret the screenshot or AXTree on every step. That lets them survive a button being renamed from `"Export CSV"` to `"Download Report"`, at the cost of extra latency, token spend, and occasional non-determinism on every single run.
 
 | Approach                        | Consistency | Speed per step | LLM cost per run | Survives banner shift | Survives CSS refactor | Survives label rename |
@@ -51,23 +57,36 @@ My first mental model of click automation was "remember fixed points on the scre
 
 Each approach trades speed, reliability, and token cost differently. Fixed screen coordinates give you speed with terrible reliability. Semantic Playwright locators give you consistency and zero token cost as long as the button's role and label stay intact. Runtime LLM prediction adapts when labels shift, but it re-sends screenshots or DOM trees on every click of every run (even on step four of a daily export when nothing changed), making the workflow slower and far more token-heavy.
 
-## Interactive demo: UI Drift Simulator
+## Interactive demo: drag, move, or rename the mock portal
 
-Try stacking three common internal portal changes in the mock ops portal below: a maintenance banner that pushes content down 48px, a CSS refactor that hashes class names and adds wrapper divs, and a button rename from `Export CSV` to `Download Report`. Switch between `Rendered UI`, `AXTree`, and `DOM` tabs on the left to see why CSS changes disappear in the Accessibility Tree, then test `Playwright + Self-Heal` with the rename toggle active to approve a proposed locator diff.
+Try dragging the `Export CSV` button anywhere inside the mock portal below, editing its label to anything you like, or toggling the **Maintenance Banner** and **CSS Refactor** switches. Watch the live `PASS` / `FAIL` / `GATE` status on each strategy and the **10-run token estimate** on the right.
 
 <ClickAutomationSandbox client:visible />
 
-## Explore with AI, compile to Playwright, self-heal on drift
+## Paying the token cost once instead of on every run
 
-This mirrors the exact pattern from my spreadsheet compiler post. Instead of asking an LLM to re-parse a messy human layout on every run, you compile it once into a deterministic structure and only invoke the model when something breaks.
+The simplest optimization I found is stopping the AI from re-thinking routine clicks. Spend tokens once to turn your walkthrough into a deterministic Playwright script, run the script at zero tokens on normal days, and only wake the AI back up on the rare run when a button disappears or gets renamed.
 
-For click automation, that turns into a simple token-optimization loop: spend tokens once during exploration, spend zero tokens on normal deterministic runs, and only invoke an LLM on the rare run when a selector times out:
+<LowTokenLoopDiagram />
 
-1. **Explore once with AI.** Walk the portal interactively using an AI browser agent or Accessibility Tree snapshot to map out the steps, preconditions, and target roles. Tag every step as `read` (safe export or navigation) or `write` (form submission, upload, or approval).
-2. **Compile to deterministic Playwright.** Save the verified flow as a version-controlled TypeScript script using `getByTestId`, `getByRole`, or `getByLabel`. Normal runs make zero LLM calls, run in milliseconds per step, and assert both preconditions (you're actually logged into the portal, not an expired SSO redirect) and postconditions (the download event actually fired).
-3. **Self-heal on drift with a human gate.** Wrap fragile targets in a `resilientLocate()` helper. Only when the primary locator times out does it capture a minimal Accessibility Tree snapshot, scrub PII and tokens, ask an LLM for a replacement semantic locator, and write a patch file (`.locator-repair.patch.json`) for human review.
+### 1. Show the AI what you click (no code required)
 
-Here is the core pattern from the starter script:
+You don't need to start by writing selectors or running terminal recorders. The easiest way to feed a workflow to an AI tool is the same way you'd show a teammate:
+
+- **A short screen recording:** record yourself clicking through the task once so the AI sees the sequence, filters, and labels.
+- **Screenshots with plain-English notes:** drop in two or three screenshots and write out the steps ("open Partner Campaigns, pick last week, click Export CSV").
+- **Optional for developers:** if your AI tool is already connected to a live browser, or you want exact element roles on the first try, Playwright's built-in recorder (`npx playwright codegen`) can capture a starter script directly.
+
+### 2. What the skill turns that into
+
+Once you hand your walkthrough plus the `click-to-playwright` skill to your AI coding tool (Claude Code, Codex, Cursor, or Antigravity), it outputs a repeatable workflow with three built-in habits:
+
+- **Zero-token normal runs:** it favors readable semantic locators (`getByRole`, `getByLabel`) over raw coordinates or fragile CSS paths, so day-to-day runs make zero LLM calls.
+- **Basic sanity checks:** before clicking, the script checks that you're actually on the portal (not an expired login redirect), and after clicking it waits for the download or confirmation to appear.
+- **A paused diff when the UI drifts:** if a button gets renamed and times out, the script calls an AI once to suggest a replacement label, saves the proposed change for you to review, and won't silently click a mutating button on its own.
+
+<details>
+  <summary>Optional: view the TypeScript self-healing helper (`resilientLocate`)</summary>
 
 ```ts
 export async function resilientLocate(
@@ -107,23 +126,15 @@ export async function resilientLocate(
 }
 ```
 
-Two guardrails do most of the heavy lifting here. First, `redactAriaSnapshot()` strips emails, ID numbers, tokens, currency amounts, and long account numbers before any snapshot leaves your machine. Second, any `risk: "write"` step fails closed instead of clicking a newly guessed button automatically.
+The full starter template also includes `redactAriaSnapshot()`, which scrubs emails, ID numbers, tokens, currency amounts, and long account numbers before any snapshot leaves your machine.
 
-### Download the starter kit
+</details>
 
-If you want to try this on a repetitive internal portal workflow, I packaged the agent skill and full TypeScript template here:
+### 3. Download the starter files
 
-- [`SKILL.md`](/downloads/click-to-playwright/SKILL.md): drop-in `click-to-playwright` skill for Claude Code, Codex, Cursor, or Antigravity (walks through Explore, Compile, Self-Heal, and Security Gates)
-- [`self-healing-runner.ts`](/downloads/click-to-playwright/self-healing-runner.ts): complete Playwright wrapper with `redactAriaSnapshot()`, pluggable JSON repair model call, `.locator-repair.patch.json` diff output, and an anonymized portal export example
+- [`SKILL.md`](/downloads/click-to-playwright/SKILL.md): drop-in `click-to-playwright` instructions for Claude Code, Codex, Cursor, or Antigravity
+- [`self-healing-runner.ts`](/downloads/click-to-playwright/self-healing-runner.ts): full TypeScript Playwright wrapper with diff output and an anonymized portal export example
 - [`click-to-playwright-starter.zip`](/downloads/click-to-playwright/click-to-playwright-starter.zip): both files bundled together
-
-### How to actually use the skill
-
-A common question with a skill like this is how you pass your clicks to the AI in the first place. There are three ways I've found useful, in roughly this order:
-
-1. **Playwright's built-in recorder (`npx playwright codegen`, what I'd start with).** Run `npx playwright codegen --load-storage=.auth/storageState.json https://portal.example.internal`, click through the workflow yourself once, and hand the generated `.ts` recording plus `SKILL.md` to your coding agent (Claude Code, Codex, Cursor, or Antigravity). The agent strips brittle selectors, adds precondition and download checks, tags `read` vs `write` steps, and wraps fragile targets in `resilientLocate()`.
-2. **A live browser agent (Playwright MCP or a Chrome extension).** Let the agent walk the page once while reading the Accessibility Tree (`ariaSnapshot()`), then emit the Playwright script.
-3. **A screen recording or screenshots with rough notes.** Handy if you can't run `codegen` on a locked-down machine and just want a rough draft. Because video and screenshots can't read hidden `data-testid` attributes or exact ARIA roles, treat the output as a starting point and verify the locators against the live portal.
 
 ## Security, blast radius, and when to stop automating clicks
 

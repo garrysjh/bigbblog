@@ -262,7 +262,7 @@ const layoutProps = {
       const link = document.createElement("a");
       link.innerText = "#";
       link.className =
-        "heading-link hidden group-hover:inline-block ml-2 font-mono";
+        "heading-link inline-block ml-2 font-mono leading-none opacity-0 group-hover:opacity-75 transition-opacity no-underline";
       link.href = "#" + heading.id;
       link.ariaHidden = "true";
       heading.appendChild(link);

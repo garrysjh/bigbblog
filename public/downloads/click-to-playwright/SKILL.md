@@ -9,9 +9,9 @@ Use this skill to move a web workflow off ad-hoc AI clicks and onto deterministi
 
 ## How to Feed Your Clicks to This Skill
 
-1. **Playwright's built-in recorder (`npx playwright codegen`, recommended):** Run `npx playwright codegen --load-storage=.auth/storageState.json https://portal.example.internal`, click through the task yourself once, save the generated file, and pass it with this skill to your coding agent (Claude Code, Codex, Cursor, or Antigravity) to harden locators, add assertions, and wrap fragile steps in `resilientLocate()`.
-2. **Live browser agent (Playwright MCP or Chrome extension):** Let the agent inspect the live portal once via Accessibility Tree snapshots (`ariaSnapshot()`) and emit the compiled Playwright script directly.
-3. **Short screen recording or screenshots + notes (fallback):** Useful when you cannot run `codegen` locally to show the step sequence and visible labels, with the caveat that video and screenshots cannot see hidden `data-testid` attributes or exact ARIA roles, so locators still need a quick live-page check.
+1. **Screen recording, screenshots, or plain-English walkthrough (easiest starting point):** Record a short clip of your clicks, drop in screenshots, or describe the steps in plain English, and hand them to your AI tool alongside this skill.
+2. **Live browser agent (when available):** Let a browser-connected agent inspect the live page once via Accessibility Tree snapshots (`ariaSnapshot()`) to capture exact element roles automatically.
+3. **Optional for developers (`npx playwright codegen`):** Run `npx playwright codegen --load-storage=.auth/storageState.json https://portal.example.internal` to capture starter locators directly, then let this skill clean up brittle selectors and add the self-healing wrapper.
 
 ## Phase 1: Explore Once (Never Record Raw Coordinates)
 
