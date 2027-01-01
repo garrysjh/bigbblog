@@ -27,7 +27,7 @@ AI doesn't have to see a website the way a human does. Asking a model to stare a
 
 Think about the repetitive portal work sitting on non-technical teams every week: filling out monthly timesheets, submitting expense claims, copying customer fields from a CRM into a billing dashboard, provisioning seats in a SaaS admin console, or pulling weekly campaign reports from a partner portal with no export API.
 
-When I tried automating a weekly partner ops portal workflow (logging in, navigating to the right view, pulling campaign and merchant data, and repeating it every week), I started by letting an AI browser tool click through it. It worked on day one, then quickly burned tokens re-reading the exact same pages every single run. Getting the token cost down meant paying the AI to figure out the flow once, then letting deterministic software handle repeat runs.
+When I tried automating a weekly internal tool portal workflow (logging in, navigating to the right view, pulling campaign and merchant data, and repeating it every week), the reliable pattern was to talk and explore with AI first, compile it into a Claude for Chrome skill that did the clicking while I tested and iterated, and then optimize the proven steps with Playwright semantic locators for faster runs and far less token usage.
 
 ## Why Chrome extensions won non-technical click work first
 
@@ -65,13 +65,13 @@ Try dragging the `Export CSV` button anywhere inside the mock portal below, edit
 
 ## Paying the token cost once instead of on every run
 
-The simplest optimization I found is stopping the AI from re-thinking routine clicks. Spend tokens once to turn your walkthrough into a deterministic Playwright script, run the script at zero tokens on normal days, and only wake the AI back up on the rare run when a button disappears or gets renamed.
+The pattern that worked best for me started with talking and exploring with AI, compiling the clicks into a Claude for Chrome skill you can test and iterate on inside the browser, then optimizing the proven steps with Playwright (and targeted locator fixes when the UI shifts) for faster runs and far fewer tokens.
 
 <LowTokenLoopDiagram />
 
 ### 1. Show the AI what you click (no code required)
 
-You don't need to start by writing selectors or running terminal recorders. The easiest way to feed a workflow to an AI tool is the same way you'd show a teammate:
+You don't need to start by writing selectors or running terminal recorders. The easiest way to build and iterate on a Claude for Chrome skill first, before touching Playwright, is the same way you'd show a teammate:
 
 - **A short screen recording:** record yourself clicking through the task once so the AI sees the sequence, filters, and labels.
 - **Screenshots with plain-English notes:** drop in two or three screenshots and write out the steps ("open Partner Campaigns, pick last week, click Export CSV").
@@ -79,7 +79,7 @@ You don't need to start by writing selectors or running terminal recorders. The 
 
 ### 2. What the skill turns that into
 
-Once you hand your walkthrough plus the `click-to-playwright` skill to your AI coding tool (Claude Code, Codex, Cursor, or Antigravity), it outputs a repeatable workflow with three built-in habits:
+Once your browser skill works reliably, handing it plus the `click-to-playwright` skill to your AI coding tool (Claude Code, Codex, Cursor, or Antigravity) compiles those proven steps into a repeatable workflow with three built-in habits:
 
 - **Zero-token normal runs:** it favors readable semantic locators (`getByRole`, `getByLabel`) over raw coordinates or fragile CSS paths, so day-to-day runs make zero LLM calls.
 - **Basic sanity checks:** before clicking, the script checks that you're actually on the portal (not an expired login redirect), and after clicking it waits for the download or confirmation to appear.
@@ -162,4 +162,4 @@ This is the rough filter I've been using when deciding whether to keep a task on
 
 When a workflow sits in those bottom rows, I've found it's usually better to skip selector workarounds and ask engineering for a narrow, scoped endpoint behind proper auth boundaries.
 
-What I've taken away from building a few of these is that UI click automation works best as a temporary adapter. Spending tokens only on initial discovery and rare UI drift, while compiling normal runs down to strict Playwright locators with human-reviewed diffs, keeps repeat automations fast, cheap, and predictable until a proper API contract exists.
+What I've taken away from building a few of these is that UI click automation works best in two stages. Starting with a Claude for Chrome skill makes it easy to talk through the portal, test, and iterate until the flow is right. Once it's proven, optimizing those steps with Playwright semantic locators (and human-reviewed diffs for locator fixes when the UI shifts) keeps repeat runs fast, cheap, and predictable until a proper API exists.
