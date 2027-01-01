@@ -1,0 +1,283 @@
+---
+// Four-card theme-aware SVG diagram comparing locator strategies from rigid/zero-token to flexible/token-heavy.
+---
+
+<figure
+  class="not-prose my-7 border border-skin-line bg-skin-card bg-opacity-30 p-3 sm:p-4"
+>
+  <svg
+    viewBox="0 0 720 170"
+    role="img"
+    aria-label="Four-level ladder of browser click targeting: 1 Fixed (x, y) pixels, 2 CSS or XPath path, 3 Playwright semantic roles, 4 AI vision or skill, ordered from rigid and zero tokens to flexible and token-heavy"
+    class="h-auto w-full font-mono"
+    style="fill: none;"
+  >
+    <!-- Card 1: Pixels -->
+    <rect
+      x="10"
+      y="14"
+      width="162"
+      height="104"
+      rx="4"
+      fill="rgba(225, 29, 72, 0.08)"
+      stroke="rgba(225, 29, 72, 0.55)"
+      stroke-width="1.2"></rect>
+    <text
+      x="22"
+      y="36"
+      font-size="9.5"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.65"
+    >
+      LEVEL 1
+    </text>
+    <text
+      x="22"
+      y="56"
+      font-size="11"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      Fixed (x, y) Pixels
+    </text>
+    <text
+      x="22"
+      y="78"
+      font-size="8.8"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.8"
+    >
+      Fast · 0 tokens
+    </text>
+    <text
+      x="22"
+      y="96"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      Breaks if UI shifts
+    </text>
+    <text
+      x="22"
+      y="109"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      or window resizes
+    </text>
+
+    <!-- Card 2: CSS / XPath -->
+    <rect
+      x="189"
+      y="14"
+      width="162"
+      height="104"
+      rx="4"
+      fill="rgb(var(--color-fill))"
+      stroke="rgb(var(--color-border))"
+      stroke-width="1.2"></rect>
+    <text
+      x="201"
+      y="36"
+      font-size="9.5"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.65"
+    >
+      LEVEL 2
+    </text>
+    <text
+      x="201"
+      y="56"
+      font-size="11"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      CSS / XPath Path
+    </text>
+    <text
+      x="201"
+      y="78"
+      font-size="8.8"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.8"
+    >
+      Fast · 0 tokens
+    </text>
+    <text
+      x="201"
+      y="96"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      Breaks on code or
+    </text>
+    <text
+      x="201"
+      y="109"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      styling refactors
+    </text>
+
+    <!-- Card 3: Playwright Roles -->
+    <rect
+      x="368"
+      y="14"
+      width="162"
+      height="104"
+      rx="4"
+      fill="rgba(16, 185, 129, 0.09)"
+      stroke="rgba(16, 185, 129, 0.65)"
+      stroke-width="1.3"></rect>
+    <text
+      x="380"
+      y="36"
+      font-size="9.5"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.65"
+    >
+      LEVEL 3
+    </text>
+    <text
+      x="380"
+      y="56"
+      font-size="11"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      Playwright Roles
+    </text>
+    <text
+      x="380"
+      y="78"
+      font-size="8.8"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.8"
+    >
+      Fast · 0 tokens
+    </text>
+    <text
+      x="380"
+      y="96"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      Breaks only if the
+    </text>
+    <text
+      x="380"
+      y="109"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      button label changes
+    </text>
+
+    <!-- Card 4: AI Vision / Skill -->
+    <rect
+      x="547"
+      y="14"
+      width="163"
+      height="104"
+      rx="4"
+      fill="rgba(217, 119, 6, 0.09)"
+      stroke="rgba(217, 119, 6, 0.65)"
+      stroke-width="1.2"></rect>
+    <text
+      x="559"
+      y="36"
+      font-size="9.5"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.65"
+    >
+      LEVEL 4
+    </text>
+    <text
+      x="559"
+      y="56"
+      font-size="11"
+      font-weight="600"
+      fill="rgb(var(--color-text-base))"
+    >
+      AI Vision / Skill
+    </text>
+    <text
+      x="559"
+      y="78"
+      font-size="8.8"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.8"
+    >
+      Slower · Uses tokens
+    </text>
+    <text
+      x="559"
+      y="96"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      Handles renames
+    </text>
+    <text
+      x="559"
+      y="109"
+      font-size="8.6"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      &amp; varying inputs
+    </text>
+
+    <!-- Bottom trade-off arrow bar -->
+    <line
+      x1="28"
+      y1="142"
+      x2="692"
+      y2="142"
+      stroke="rgb(var(--color-border))"
+      stroke-width="1.5"></line>
+    <polygon
+      points="28,138 20,142 28,146"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.55"></polygon>
+    <polygon
+      points="692,138 700,142 692,146"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.55"></polygon>
+    <text
+      x="20"
+      y="160"
+      font-size="9"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      More rigid · 0 tokens / run
+    </text>
+    <text
+      x="700"
+      y="160"
+      font-size="9"
+      text-anchor="end"
+      fill="rgb(var(--color-text-base))"
+      opacity="0.72"
+    >
+      More flexible · token-heavy
+    </text>
+  </svg>
+  <figcaption class="mt-2 text-center font-mono text-[11px] opacity-70">
+    The four ways browser tools find a button, trading zero-token consistency
+    against flexibility.
+  </figcaption>
+</figure>

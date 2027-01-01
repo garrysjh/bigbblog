@@ -17,6 +17,8 @@ description: How to automate repetitive browser workflows with AI without burnin
 
 import ClickAutomationSandbox from "@components/islands/ClickAutomationSandbox";
 import HumanVsSoftwareDiagram from "@components/HumanVsSoftwareDiagram.astro";
+import ExtensionVsHeadlessDiagram from "@components/ExtensionVsHeadlessDiagram.astro";
+import LocatorLadderDiagram from "@components/LocatorLadderDiagram.astro";
 import LowTokenLoopDiagram from "@components/LowTokenLoopDiagram.astro";
 
 If you work on a non-technical team, it's fair to ask: is there a non-technical way to use an API? Most internal and partner portals never expose one to business teams, so the answer is usually no. When we naturally picture AI as a human assistant, our first instinct is to ask it to work like one: open Chrome, look at the screen, and click through the portal the same way a person would.
@@ -35,6 +37,8 @@ Tools like **Claude in Chrome** caught on quickly for office and ops workflows, 
 
 It's easy to assume teams pick browser extensions purely because the portal has no API. Often the bigger blocker is **SSO, MFA, and session cookies**. A headless script spun up in a terminal hits the company Okta or SSO login wall immediately. A Chrome extension runs inside the tab where you already completed MFA this morning, borrowing your active cookies and browser profile without needing IT to issue a service account or API token.
 
+<ExtensionVsHeadlessDiagram />
+
 Something I realized after poking around a few of these portals in Chrome DevTools is that simulating clicks isn't technically the _only_ way to talk to a web portal. Almost every modern portal already calls internal `fetch` or XHR endpoints under the hood using your session cookie. If you know how to read the network tab, you can sometimes call those endpoints directly. Most non-technical teams don't have a safe way to do that, so the rendered GUI ends up acting as their de facto API, even though frontends are never versioned like API contracts.
 
 ## What I learned digging under the hood
@@ -42,6 +46,8 @@ Something I realized after poking around a few of these portals in Chrome DevToo
 When I started digging into why my first browser automations were flaky and expensive, I realized AI browser agents and **Playwright**, a software engineering tool built for automated UI testing (alongside Selenium, Cypress, and Puppeteer), sit on top of the exact same plumbing: the **Chrome DevTools Protocol (CDP)**, the rendered DOM, and the **Accessibility Tree (AXTree)**.
 
 My first mental model of click automation was "remember fixed points on the screen," and that turned out to be the part that breaks fastest. After breaking a few of my own scripts, I found it helpful to separate four ways a tool targets a button or input:
+
+<LocatorLadderDiagram />
 
 1. **Raw `(x, y)` pixel coordinates.** Recording screen coordinates works until someone opens a slightly narrower browser window, switches from a laptop to an external monitor, or the portal adds a top maintenance banner that pushes the page down. On the next run, the script clicks empty space or the wrong table row.
 2. **Brittle CSS or XPath selectors.** Paths like `div.actions > div:nth-child(2) > button.btn-export-csv` survive layout shifts, which is a real step up from pixels. They break the moment a frontend build hashes class names (`.c_9x4k2`) or wraps a button in an extra `<div>`.
@@ -68,6 +74,16 @@ Try dragging the `Export CSV` button anywhere inside the mock portal below, edit
 The pattern that worked best for me started with talking and exploring with AI, compiling the clicks into a Claude for Chrome skill you can test and iterate on inside the browser, then optimizing the proven steps with Playwright (and targeted locator fixes when the UI shifts) for faster runs and far fewer tokens.
 
 <LowTokenLoopDiagram />
+
+### When to keep it as a browser skill vs. optimize to Playwright
+
+One genuine advantage of leaving a workflow as a **Claude for Chrome skill** is **variance**. If a task isn't completely fixed or absolute (for example, entering slightly different hours on a timesheet each day, adjusting filters based on the week, or reusing the same skill for a slightly different goal), keeping it as an AI skill can actually be better than locking every click into rigid code.
+
+| Trade-off    | Keep as Claude for Chrome skill                                          | Optimize into Playwright                                                                   |
+| :----------- | :----------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| **Best for** | Varying inputs, flexible goals, or tasks you reuse slightly differently  | Fixed, identical steps you run every week                                                  |
+| **Pros**     | Handles variance in plain English, adapts when UI shifts, no code needed | Very fast, 0 tokens on repeat runs, consistent every time                                  |
+| **Cons**     | Slower, burns tokens every run, slight variation in behavior             | Rigid (changing the goal means updating the script) and renamed buttons need a locator fix |
 
 ### 1. Show the AI what you click (no code required)
 
@@ -142,24 +158,24 @@ In Singapore, recent high-profile data incidents and stricter PDPA enforcement (
 
 There is an uncomfortable irony here for internal teams. Tighter security is often _why_ IT locks down API keys and puts portals behind SSO and MFA in the first place. When ops teams still have weekly reporting or upload targets to hit, they turn to browser extensions and local scripts. Yet an unguarded click-bot inherits the exact same session cookie, permissions, and blast radius as the human sitting at the keyboard.
 
-Three failure modes show up repeatedly when click automation runs without engineering guardrails:
+Three failure modes come up often when click automation runs without basic guardrails:
 
-1. **Session and credential sprawl.** Saving a Playwright `storageState.json` file or reusing a logged-in browser profile turns a short-lived SSO session into a reusable bearer key. If that file gets committed to a repo or synced to a shared drive, anyone holding it bypasses your login screen until the session expires.
-2. **Prompt injection inside authenticated tabs.** When an AI browser agent reads untrusted text (a vendor comment, a customer ticket, or a third-party portal note) inside a tab that also has live admin permissions, hidden instructions can steer the agent to click or exfiltrate data you never asked for.
-3. **Silent wrong-row mutations.** If a table re-sorts or pagination shifts by one row, a macro targeting `row:nth(0)` can approve the wrong payout or edit the wrong merchant record with zero schema validation. Anchoring locators to unique business IDs helps, though UI automation still lacks the transactional guarantees of a real backend endpoint.
+1. **Saved logins sitting around like spare keys.** Keeping an automated script logged in usually means saving your active browser session on your computer. If that file or shared machine ever leaks or gets uploaded by mistake, someone else can walk past the login screen as you until the session expires.
+2. **Hidden instructions inside pages you don't control.** When an AI browser tool reads text written by outsiders (a vendor note, customer email, or support ticket) inside a tab where you're logged in with admin access, misleading text on the page can trick the AI into clicking things you never intended.
+3. **Clicking the wrong row when a list shifts.** If a table re-sorts overnight or a new row appears at the top, a simple click script can end up approving the wrong payout or editing the wrong customer record without noticing anything is off.
 
 ### Where I'd recommend pausing on click automation
 
-This is the rough filter I've been using when deciding whether to keep a task on Playwright or ask for a proper endpoint:
+This is the rough filter I've been using when deciding whether to keep a task as a browser automation or ask for a proper integration:
 
-| Workflow profile                                                     | Recommended path                                                                                                       |
-| :------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| Read-only report export or CSV pull run weekly                       | Usually fine with local `.gitignore`d auth and redacted logs; worth checking if an email or SFTP export already exists |
-| Pre-filling a draft form (timesheets, tickets) for a human to submit | Works well if you stop before `Submit` and keep the final click manual                                                 |
-| Bulk-exporting PII or regulated customer records                     | Worth asking for a scoped, audited endpoint or role-limited warehouse view instead                                     |
-| Moving money, approving payouts, or modifying financial ledgers      | Better handled by a backend API with idempotency keys and audit logs                                                   |
-| Changing user access/permissions or running > daily on an SLA        | Worth requesting an official admin API                                                                                 |
+| Workflow profile                                                        | Recommended path                                                                                                |
+| :---------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| Pulling a weekly report or CSV export                                   | Usually fine for read-only work if login files stay private (worth checking if the tool already emails reports) |
+| Pre-filling a draft form (timesheets, expense claims, tickets)          | Works well when the automation fills the draft and a human still clicks Submit                                  |
+| Exporting large lists of customer personal data                         | Worth asking IT or engineering for a proper, tracked export instead                                             |
+| Approving payouts, refunds, or financial changes                        | Better handled by a proper system integration with approvals and an audit trail                                 |
+| Adding or removing user access, or running business-critical daily jobs | Worth requesting official admin automation or an API from the vendor or IT                                      |
 
-When a workflow sits in those bottom rows, I've found it's usually better to skip selector workarounds and ask engineering for a narrow, scoped endpoint behind proper auth boundaries.
+When a workflow sits in those bottom rows, I've found it's usually better to skip browser click workarounds and ask for a proper integration with clear permissions.
 
-What I've taken away from building a few of these is that UI click automation works best in two stages. Starting with a Claude for Chrome skill makes it easy to talk through the portal, test, and iterate until the flow is right. Once it's proven, optimizing those steps with Playwright semantic locators (and human-reviewed diffs for locator fixes when the UI shifts) keeps repeat runs fast, cheap, and predictable until a proper API exists.
+What I've taken away from trying both approaches is that browser skills and Playwright solve different problems. Keeping a workflow as a Claude for Chrome skill makes sense when you're still iterating or want room for variance day to day. Once the steps are fixed and repeatable, optimizing them with Playwright semantic locators (and human-reviewed diffs when a label shifts) gives you faster runs and far fewer tokens until a proper integration exists.
